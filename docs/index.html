@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ruido de la plata</title>
+    <title>Río de la Plata</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <body>
     <!-- NAVBAR MÓVIL -->
     <nav class="navbar mobile-only">
-        <h1 class="navbar-title" onclick="showSection('home')">ruido de la plata</h1>
+        <h1 class="navbar-title" onclick="showSection('home')">río de la plata</h1>
         <button class="navbar-menu" onclick="toggleSidebar()">menú</button>
     </nav>
 
@@ -21,15 +21,14 @@
         <!-- PANEL IZQUIERDO FIJO - DESKTOP -->
         <aside class="sidebar desktop-sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h1 class="site-title" onclick="showSection('home')">ruido de la plata</h1>
+                <h1 class="site-title" onclick="showSection('home')">río de la plata</h1>
             </div>
             
             <nav class="sidebar-nav">
                 <button class="sidebar-item active" onclick="showSection('quienes')">quienes somos</button>
                 <button class="sidebar-item" onclick="showSection('hacemos')">que hacemos</button>
                 <button class="sidebar-item" onclick="showSection('ruido')">que es ruido de la plata</button>
-                <div class="sidebar-gap"></div>
-                <button class="sidebar-item" onclick="showSection('doscientos')">A 200 km</button>
+                <button class="sidebar-item" onclick="showSection('performance')">performance</button>
                 <!-- OCULTO: radio del rio -->
                 <!-- <button class="sidebar-item" onclick="showSection('radio')">radio del rio</button> -->
                 <button class="sidebar-item" onclick="showSection('contacto')">contacto</button>
@@ -44,7 +43,7 @@
                         <div class="microdata-line">CORRIENTE <span id="sidebarCurrentDir">SE-E</span> <span id="sidebarCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="sidebarPressure">1013.2</span> hPa</div>
                         <div class="microdata-line">VIENTO <span id="sidebarWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="sidebarHumidity">78</span>%</div>
                         <div class="microdata-line">〰️</div>
-                        <div class="microdata-line">© 2025</div>
+                        <div class="microdata-line">© 2026</div>
                     </div>
                 </div>
             </div>
@@ -56,8 +55,8 @@
             <section id="home" class="section active">
                 <div class="content-block">
                     <div class="image-full">
-                        <img src="https://i.imgur.com/UkBSbXr.jpeg" alt="Ruido de la plata - Inicio" class="section-image">
-                        <div class="photo-caption">© Victoria Solnik</div>
+                        <img src="https://i.imgur.com/UkBSbXr.jpeg" alt="Río de la Plata - Inicio" class="section-image">
+                        <div class="photo-caption">© Victoria Ismach</div>
                     </div>
                 </div>
                 
@@ -71,130 +70,133 @@
                                 <div class="microdata-line">CORRIENTE <span id="homeCurrentDir">SE-E</span> <span id="homeCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="homePressure">1013.2</span> hPa</div>
                                 <div class="microdata-line">VIENTO <span id="homeWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="homeHumidity">78</span>%</div>
                                 <div class="microdata-line">〰️</div>
-                                <div class="microdata-line">© 2025</div>
+                                <div class="microdata-line">© 2026</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Sección Quienes somos -->
             <section id="quienes" class="section">
                 <div class="content-block">
                     <div class="text-block">
                         <h2 class="section-title">quienes somos</h2>
-                        <p><strong>Victoria Solnik, montevideo, uruguay (1984)</strong> artista visual y curadora. Su obra explora los vínculos entre territorios y memorias a través de prácticas que combinan el registro visual, sonoro, archivo y performance.</p>
-                        
-                        <p>Es coordinadora de curadurías del centro de fotografía de montevideo y ha trabajado en festivales como san josé foto (uy) y verzasca fotofest (sw).</p>
-                        
-                        <p>Fue jurado de los premios sony (swpa 2025) (uk) y colabora como curadora en la plataforma vist. Acompaña procesos curatoriales para el diseño de exposiciones en montevideo.</p>
-                        
-                        <p>Es co-fundadora del colectivo polenta para publicaciones fotográficas y es parte del photobook club de montevideo. Ha participado en residencias artísticas en la costa de la rambla sur de montevideo en un proyecto de registro audiovisual que también se despliega en la creación sonora.</p>
+                        <p><strong>vicky ismach</strong><br>Artista visual y curadora. Montevideo, Uruguay.</p>
+                        <p>Trabajo con fotografía, sonido y performance para explorar lugares y memorias. La Rambla Sur y el Río de la Plata vuelven una y otra vez en mi práctica.</p>
+                        <p>Coordino curadurías en el Centro de Fotografía de Montevideo, cofundé el colectivo de publicaciones fotográficas Polenta y formo parte del Photobook Club Montevideo.</p>
+                        <p>En el dúo toco el sintetizador y el shruti box, y trabajo con voz y grabaciones.</p>
                     </div>
-                    
+
                     <div class="image-full">
-                        <img src="https://i.imgur.com/Y7CGTcy.jpeg" alt="Victoria Solnik" class="section-image">
+                        <img src="https://i.imgur.com/Y7CGTcy.jpeg" alt="Vicky Ismach" class="section-image">
                         <div class="photo-caption">© Federico Pignatta</div>
                     </div>
-                    
+
                     <div class="text-block">
-                        <p><strong>Federico pignatta, florida, uruguay (1986)</strong> se dedica al diseño gráfico, investiga en artes visuales y experimentación sonora. Su práctica fusiona pensamiento conceptual con métodos experimentales y tecnologías emergentes.</p>
-                        
-                        <p>Ha desarrollado talleres de arte especialmente dirigidos a comunidades en contexto de encierro, promoviendo procesos creativos inclusivos y participativos. Formó parte del colectivo atlántico negro (sintetizador), y como productor musical, destaca su colaboración con cedric myton (the congos).</p>
-                        
-                        <p>Es fundador y director creativo de holomate, una plataforma web para la creación musical que incluye un controlador midi portátil, contribuyendo a ampliar las posibilidades de creación musical digital.</p>
+                        <p><strong>federico pignatta</strong><br>Músico y diseñador gráfico. Vive en Montevideo, Uruguay.</p>
+                        <p>Hago música, diseño y construyo cosas. Me interesan las herramientas creativas, desde sintetizadores y secuenciadores hasta instrumentos que podemos construir nosotros mismos.</p>
+                        <p>Cocreé Holomate, un controlador MIDI portátil y una herramienta online para hacer música. Estoy terminando mi proyecto de grado en la Facultad de Artes, Universidad de la República.</p>
+                        <p>En Río de la Plata trabajo con Elektron, grabaciones de campo y cintas.</p>
                     </div>
-                    
+
                     <div class="image-full">
                         <img src="https://i.imgur.com/vQaNcIY.jpeg" alt="Federico Pignatta" class="section-image">
-                        <div class="photo-caption">© Victoria Solnik</div>
+                        <div class="photo-caption">© Victoria Ismach</div>
                     </div>
                 </div>
             </section>
 
-            <!-- Sección Que hacemos -->
             <section id="hacemos" class="section">
                 <div class="content-block">
                     <div class="text-block">
                         <h2 class="section-title">que hacemos</h2>
-                        <p>Desplegamos performances sonoras que exploran las resonancias, flujos y texturas acústicas de este cuerpo de agua. Mediante la cuidadosa intersección de registros de campo, procesamientos digitales y momentos de improvisación, originamos espacios de escucha alternativos para abordar las complejidades de la relación histórica y político-política con el entorno, revelando nuevas capas de significado en la experiencia sonora.</p>
+                        <p>Volvemos a la costa con una grabadora y un hidrófono. Escuchamos sobre y bajo la superficie.</p>
+                        <p>Vicky toca el sintetizador y el shruti box, y trabaja con la voz. Fede crea drones con un Elektron. Los dos trabajamos con grabaciones de campo y loops de cinta.</p>
+                        <p>Las piezas siguen una partitura abierta, con lugar para improvisar. Repetimos y superponemos sonidos, cambiamos su velocidad y damos tiempo a que los pequeños cambios se vuelvan audibles.</p>
+                        <p>Una grabación se vuelve material de la próxima performance.</p>
                     </div>
-                    
-                    <div class="image-full">
-                        <img src="https://i.imgur.com/LaQgDv0.jpeg" alt="Que hacemos" class="section-image">
-                        <div class="photo-caption">© Gabriel Adda</div>
-                    </div>
-                </div>
-            </section>
 
-            <!-- Sección Que es ruido de la plata -->
-            <section id="ruido" class="section">
-                <div class="content-block">
-                    <div class="text-block">
-                        <h2 class="section-title">que es ruido de la plata</h2>
-                        <p><strong>Investigación y experimentación sonora.</strong></p>
-                        
-                        <p>Ruido de la Plata articula un proceso de investigación artística que comprende el paisaje sonoro como territorio de conocimiento. A través de metodologías experimentales que combinan derivas urbanas, cartografías afectivas y tecnologías de escucha, el proyecto desarrolla un archivo sensible de las transformaciones territoriales y memoriales vinculadas a la rambla sur de Montevideo.</p>
-                    </div>
-                    
                     <div class="image-full">
-                        <img src="https://i.imgur.com/nRvXKB1.jpeg" alt="Investigación 1" class="section-image">
-                        <div class="photo-caption">© Victoria Solnik</div>
-                    </div>
-                    
-                    <div class="text-block">
-                        <p>Esta práctica de investigación-creación establece diálogos entre cuerpo, agua y paisaje, entendiendo el sonido como una forma de conocimiento situado que revela las capas ocultas de la experiencia urbana. Los registros de campo, procesos de escucha profunda y performance electroacústica funcionan como herramientas de investigación que permiten acceder a dimensiones políticas, poéticas y afectivas del territorio.</p>
-                    </div>
-                    
-                    <div class="image-full">
-                        <img src="https://i.imgur.com/PpLXgnL.jpeg" alt="Investigación 2" class="section-image">
-                        <div class="photo-caption">© Victoria Solnik</div>
-                    </div>
-                    
-                    <div class="text-block">
-                        <p>El proyecto se materializa en conciertos, instalaciones y acciones site-specific que funcionan como dispositivos de transmisión de este conocimiento sonoro, invitando a experimentar formas alternativas de habitar y comprender la ciudad a través de la escucha activa y la reflexión crítica sobre nuestras relaciones con el entorno.</p>
-                    </div>
-                    
-                    <div class="image-full">
-                        <img src="https://i.imgur.com/23rY4el.jpeg" alt="Investigación 3" class="section-image">
+                        <img src="https://i.imgur.com/23rY4el.jpeg" alt="Que hacemos" class="section-image">
                         <div class="photo-caption">© Federico Pignatta</div>
                     </div>
                 </div>
             </section>
 
-            <!-- Sección 200km -->
-            <section id="doscientos" class="section">
+            <section id="ruido" class="section">
                 <div class="content-block">
+                    <div class="text-block">
+                        <h2 class="section-title">que es ruido de la plata</h2>
+                        <p class="idea">escuchar el río</p>
+                        <p>Somos un dúo sonoro de Montevideo. Nuestro trabajo nace del tiempo que pasamos en la Rambla Sur, donde la ciudad se encuentra con el Río de la Plata.</p>
+                        <p>Escuchamos el agua y grabamos sus sonidos. En vivo, esas grabaciones se encuentran con instrumentos electrónicos, loops de cinta y nuestras voces.</p>
+                        <p>Nos interesa cómo un lugar permanece en nosotros, cómo los sonidos traen recuerdos y cómo esos recuerdos cambian cada vez que escuchamos.</p>
+                    </div>
+
                     <div class="image-full">
-                        <img src="assets/afiche_PAR.jpeg" alt="200km - afiche PAR" class="section-image">
+                        <img src="https://i.imgur.com/nRvXKB1.jpeg" alt="Río de la Plata" class="section-image">
+                        <div class="photo-caption">© Victoria Ismach</div>
+                    </div>
+
+                    <div class="image-full">
+                        <img src="https://i.imgur.com/PpLXgnL.jpeg" alt="Río de la Plata" class="section-image">
+                        <div class="photo-caption">© Victoria Ismach</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="performance" class="section">
+                <div class="content-block">
+                    <h2 class="section-title">performance</h2>
+
+                    <div class="image-full">
+                        <img src="https://i.imgur.com/LaQgDv0.jpeg" alt="Ciclo Solar en Palacete 1111" class="section-image">
+                        <div class="photo-caption">© Gabriel Adda</div>
                     </div>
 
                     <div class="text-block">
-                        <h2 class="section-title">A 200 km</h2>
-                        <p class="section-subtitle">Antes del nombre Río de la Plata</p>
-                        <p class="section-tagline">Pieza para drone y frecuencia sostenida</p>
+                        <p class="piece-title">ciclo solar</p>
+                        <p class="piece-meta">Palacete 1111, Montevideo. Mayo de 2025</p>
+                        <p>Para la fecha «Luego del verano, el otoño» llevamos grabaciones del Río de la Plata a una performance ambient en vivo.</p>
+                        <p>Combinamos agua grabada, sonido electrónico e improvisación, muy cerca del público.</p>
+                        <p>También tocaron Sara y Chrysaora, con transmisión en vivo de Radio Monteaudio.</p>
+                        <p><a href="https://www.instagram.com/p/DJPBpMxgSkH/" target="_blank" rel="noopener">Registro del evento</a></p>
+                    </div>
 
-                        <p>A 200 km, Antes del nombre Río de la Plata no habla del río, sino desde él. Desde su tiempo profundo, desde su lógica de sedimentación, y desde su manera de transformar sin borrar.</p>
+                    <div class="image-full">
+                        <img src="assets/afiche_PAR.jpeg" alt="Afiche de A 200 km en Sala Corchea" class="section-image">
+                    </div>
 
-                        <p>El río también podría leerse como un archivo líquido: guarda, registra, acumula. Cada época deja su resonancia.</p>
-
-                        <p>Hace quince mil años, cuando el nivel del mar era más bajo, la costa se encontraba a cientos de kilómetros de la orilla que conocemos hoy. Mucho antes de llamarse Río de la Plata, avanzó lentamente hasta este lugar. Desde entonces convivimos con él, como si siempre hubiera estado aquí.</p>
-
-                        <p>El sonido comienza antes de que el público llegue:<br>Varias ondas de ruido, se desplazan como las distintas corrientes.</p>
-
-                        <p>Los instrumentos no ilustran el río. Son el río.</p>
-
-                        <p>El shruti box sostiene un drone continuo: una corriente sonora que habita el paisaje, como el viento sobre el agua.</p>
-
-                        <p>La cinta magnética guarda capas del río: recuerda, degrada, acumula, como el sedimento que conserva restos del tiempo.</p>
-
-                        <p>Los sintetizadores analógicos abren otros drones en distintas frecuencias: movimientos de tono casi imperceptibles dentro de la corriente, como el flujo del agua entre piedras.</p>
-
-                        <p>Dos voces emergen en ese paisaje sonoro. No narran: sedimentan. Se superponen, se desfasan, se interrumpen. Dentro del agua, la palabra se disuelve y se acerca a la frecuencia.</p>
-
-                        <p>Y así permanecen abiertas las preguntas:</p>
-
+                    <div class="text-block">
+                        <p class="piece-title">a 200 km</p>
+                        <p class="piece-meta">Antes del nombre Río de la Plata. Pieza para drone y tonos sostenidos<br>Sala Corchea, Montevideo. 18 de marzo de 2026</p>
+                        <p><strong>Antes de tener nombre, el río ya estaba cambiando.</strong></p>
+                        <p>La pieza parte de un río que cambia en un tiempo mucho más largo que una vida humana. Hace quince mil años, con el mar más bajo, la costa estaba a cientos de kilómetros de la orilla actual.</p>
+                        <p>El shruti box sostiene un tono continuo. Los sintetizadores suman cambios lentos de altura. La cinta magnética repite sonidos que se gastan y se desplazan en cada pasada. Dos voces se superponen, se separan y por momentos se confunden con los instrumentos.</p>
+                        <p>Con esos cambios graduales exploramos cómo el sonido guarda una memoria y la transforma.</p>
                         <p>¿Qué nos dice el río?<br>¿A quién le habla?<br>¿Quién lo escucha?</p>
+                    </div>
+
+                    <div class="image-full">
+                        <img src="assets/afiche_tatami.jpeg" alt="Afiche de El nombre de los ríos en Tatami Registros" class="section-image">
+                    </div>
+
+                    <div class="text-block">
+                        <p class="piece-title">el nombre de los ríos</p>
+                        <p class="piece-meta">Un recorrido por los ríos de Uruguay<br>Tatami Registros, Montevideo. 27 de noviembre de 2026</p>
+                        <p><strong>Nombrar un río es traerlo a la sala.</strong></p>
+                        <p>Comienza del otro lado del mar y se acerca a Uruguay a través de una lista hablada de sus ríos. Voz y sonido trazan un viaje imaginado por el agua: cada nombre trae un lugar nuevo a la sala.</p>
+                        <p>Cierra con una meditación sobre el tono sostenido del shruti box.</p>
+                    </div>
+
+                    <div class="image-full">
+                        <img src="assets/afiche_gestos_amplificados.jpeg" alt="Afiche de Gestos Amplificados" class="section-image">
+                    </div>
+
+                    <div class="text-block">
+                        <p class="piece-title">gestos amplificados</p>
+                        <p class="piece-meta">Próxima presentación<br>Ensayo Abierto, Montevideo. 20 de diciembre de 2026</p>
+                        <p>Tocamos en Gestos Amplificados, un festival de improvisación de dos días que reúne a músicos y artistas locales.</p>
                     </div>
                 </div>
             </section>
@@ -288,7 +290,7 @@
                     <div class="text-block">
                         <h2 class="section-title">contacto</h2>
                         <div class="call-to-action">
-                            <p>Contacto para colaboraciones o exhibiciones.</p>
+                            <p>Para presentaciones, colaboraciones y exhibiciones.</p>
                         </div>
                     </div>
                 </div>
@@ -299,7 +301,7 @@
     <!-- Scroll fijo en la parte inferior -->
     <div class="scroll-bar-fixed" id="scrollBarFixed">
         <div class="scroll-content-fixed">
-            • DESARROLLANDO PROCESOS DE INVESTIGACIÓN ARTÍSTICA EN EL PAISAJE SONORO DEL RÍO DE LA PLATA COMO TERRITORIO DE CONOCIMIENTO Y EXPERIENCIA SENSIBLE •
+            • ESCUCHAMOS EL RÍO • GRABACIONES DE CAMPO, DRONES, CINTA Y VOZ • RAMBLA SUR, MONTEVIDEO •
         </div>
         <button class="scroll-close-btn" onclick="closeScrollBar()">×</button>
     </div>

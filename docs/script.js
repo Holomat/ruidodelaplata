@@ -452,7 +452,7 @@ function closeScrollBar() {
 async function updateRiverData() {
     try {
         console.log('🌊 Actualizando datos del río...');
-        const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-34.6118&longitude=-58.3960&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m&timezone=America/Argentina/Buenos_Aires');
+        const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-34.9&longitude=-56.2&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m&timezone=America/Montevideo');
         const data = await response.json();
         
         if (data && data.current) {
