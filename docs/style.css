@@ -2011,3 +2011,80 @@ body {
         margin-bottom: 16px;
     }
 }
+
+/* TIPOGRAFÍA DESKTOP */
+/* --t: menú, 34px desde 1440px de ancho. --text: contenido, 18px. Ambos bajan en proporción */
+@media (min-width: 768px) {
+    :root {
+        --t: clamp(18px, 2.344vw, 33.75px);
+        --text: max(14px, calc(var(--t) * 0.535));
+        --t-small: min(calc(var(--t) * 0.6), 2.25vh);
+        --menu-width: calc(var(--t) * 11.2);
+        --photo-width: min(36vw, 100vw - 2 * var(--menu-width));
+        --desktop-paragraph-spacing: calc(var(--text) * 0.6);
+    }
+
+    .site-title,
+    .sidebar-item {
+        font-size: var(--t);
+    }
+
+    .text-block p,
+    .text-block p.idea,
+    .text-block p.piece-title {
+        font-size: var(--text);
+        line-height: 1.2;
+    }
+
+    .text-block p strong {
+        line-height: inherit;
+    }
+
+    .call-to-action p {
+        font-size: var(--text) !important;
+        line-height: 1.2 !important;
+    }
+
+    .sidebar {
+        width: var(--menu-width);
+    }
+
+    .sidebar-header {
+        margin-bottom: calc(var(--t) * 0.6);
+    }
+
+    .sidebar-item {
+        margin-bottom: calc(var(--t) * 0.2);
+        white-space: nowrap;
+    }
+
+    .content-area {
+        width: calc(100% - var(--menu-width));
+        margin-left: var(--menu-width);
+        padding: calc(var(--t) * 2.1) 40px 100px 32px;
+    }
+
+    /* Fotos y textos comparten ancho y eje, centrados en toda la pantalla; el ancho máximo evita que pisen el menú */
+    .image-full,
+    .text-block {
+        width: var(--photo-width);
+        margin-left: calc(50vw - var(--photo-width) / 2 - var(--menu-width) - 32px);
+    }
+
+    .text-block p.piece-meta {
+        margin-bottom: var(--text);
+    }
+
+    .sidebar .microdata-container {
+        bottom: calc(var(--t-small) * 1.2 + 32px);
+    }
+
+    .photo-caption,
+    .sidebar .microdata-technical {
+        font-size: max(9px, calc(var(--t-small) / 2));
+    }
+
+    .scroll-content-fixed {
+        font-size: calc(var(--t-small) * 1.2);
+    }
+}

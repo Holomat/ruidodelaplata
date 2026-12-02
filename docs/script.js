@@ -464,17 +464,10 @@ async function updateRiverData() {
             visualizerData.windSpeed = data.current.wind_speed_10m;
             
             const elements = {
-                temp: ['waterTemp', 'homeWaterTemp', 'sidebarWaterTemp'],
                 pressure: ['pressure', 'homePressure', 'sidebarPressure'],
                 wind: ['windSpeed', 'homeWindSpeed', 'sidebarWindSpeed'],
-                humidity: ['humidity', 'homeHumidity', 'sidebarHumidity'],
-                currentDir: ['currentDir', 'homeCurrentDir', 'sidebarCurrentDir']
+                humidity: ['humidity', 'homeHumidity', 'sidebarHumidity']
             };
-            
-            elements.temp.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = `${waterTemp}°c`;
-            });
             
             elements.pressure.forEach(id => {
                 const el = document.getElementById(id);
@@ -489,18 +482,6 @@ async function updateRiverData() {
             elements.humidity.forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = id === 'humidity' ? `${data.current.relative_humidity_2m}%` : `${data.current.relative_humidity_2m}`;
-            });
-            
-            const windDir = data.current.wind_direction_10m;
-            let currentDirection = 'se-e';
-            if (windDir >= 315 || windDir < 45) currentDirection = 'n-ne';
-            else if (windDir >= 45 && windDir < 135) currentDirection = 'e-se';
-            else if (windDir >= 135 && windDir < 225) currentDirection = 's-sw';
-            else if (windDir >= 225 && windDir < 315) currentDirection = 'w-nw';
-            
-            elements.currentDir.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = currentDirection;
             });
             
             mapDataToHarmony();
