@@ -1984,6 +1984,18 @@ body {
     text-underline-offset: 3px;
 }
 
+/* Dos imágenes lado a lado, también en móvil */
+.image-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.image-pair img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
 /* Móvil: el título de sección es absoluto; deja su lugar antes de la primera foto */
 @media (max-width: 767px) {
     .section-title + .image-full {
