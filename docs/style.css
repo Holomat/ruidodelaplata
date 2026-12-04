@@ -2314,8 +2314,32 @@ body {
     }
 
     /* Portada: texto del dúo | bios | ficha */
+    /* Contacto: texto | mail e instagram | datos del río en vivo */
+    .clean-contact {
+        grid-template-columns: 26em 16em 18em;
+    }
+
     .clean-info.has-bios {
-        grid-template-columns: 26em 26em 16em;
+        grid-template-columns: repeat(3, minmax(0, 26em)) 16em;
+    }
+
+    /* Retratos del dúo: en blanco y negro, centrados en la pantalla, debajo del texto */
+    .clean-info .info-portraits {
+        grid-column: 1 / -1;
+        width: calc(100vw - 2 * var(--clean-pad));
+        display: flex;
+        justify-content: center;
+        gap: 1.6em;
+        margin-top: 6vh;
+        min-height: min(32vh, 26vw * 535 / 800);
+    }
+
+    .clean-info .info-portraits img {
+        display: block;
+        width: auto;
+        max-width: 26vw;
+        max-height: 32vh;
+        filter: grayscale(1);
     }
 
     .clean-info p,

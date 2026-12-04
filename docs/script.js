@@ -683,6 +683,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
         images: [...(homeImg ? [shot(homeImg)] : []), ...Array.from({ length: RIVER_SERIES }, (_, i) => seriesShot(i + 1))],
         text: [...sectionText('ruido'), null, ...sectionText('hacemos')],
         bios: sectionText('quienes'),
+        portraits: [...document.querySelectorAll('#quienes img')].map(im => ({ src: im.getAttribute('src'), srcset: im.getAttribute('srcset') || '', alt: im.alt })),
         side: ['Montevideo, Uruguay', null, '<a href="mailto:hola@riodelaplata.info">hola@riodelaplata.info</a>', null, 'Para presentaciones, colaboraciones y exhibiciones.']
     };
 
@@ -801,16 +802,42 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
             list.forEach(t => { if (t === null) { brk = true; return; } box.append(p(t, brk ? breakCls : '')); brk = false; });
             return box;
         };
-        // Columnas: texto | bios (si hay) | ficha
+        // Columnas: texto del dúo | una columna por bio (vicky, federico) | ficha
         const cols = [col(set.text, 'info-text', 'info-break')];
-        if (withBios && set.bios) cols.push(col(set.bios, 'info-text', 'info-break'));
+        if (withBios && set.bios) {
+            set.bios.reduce((groups, t) => { if (t === null) groups.push([]); else groups[groups.length - 1].push(t); return groups; }, [[]])
+                .filter(g => g.length).forEach(g => cols.push(col(g, 'info-text', 'info-break')));
+        }
         cols.push(col(set.side, 'info-side', 'info-gap'));
+        // Retratos del dúo, en blanco y negro, centrados debajo del texto
+        if (withBios && set.portraits && set.portraits.length) {
+            const row = document.createElement('div');
+            row.className = 'info-portraits';
+            set.portraits.forEach(pt => {
+                const im = document.createElement('img');
+                im.src = pt.src; if (pt.srcset) im.srcset = pt.srcset; im.sizes = '24vw'; im.alt = pt.alt;
+                row.append(im);
+            });
+            cols.push(row);
+        }
         return cols;
     }
 
     function fillInfo() {
         info.classList.toggle('has-bios', !!current.bios);
         info.replaceChildren(...columns(current, true));
+        placePortraits();
+    }
+
+    // Retratos en el centro vertical de la pantalla; si el texto llega más abajo, van debajo del texto
+    function placePortraits() {
+        const row = info.querySelector('.info-portraits');
+        if (!row) return;
+        const h = Math.min(innerHeight * 0.32, innerWidth * 0.26 * 535 / 800);
+        row.style.marginTop = '0px';
+        const textBottom = row.getBoundingClientRect().top + info.scrollTop;
+        const centered = innerHeight / 2 - h / 2 - textBottom;
+        row.style.marginTop = Math.max(innerHeight * 0.06, centered) + 'px';
     }
 
     function fillIndex() {
@@ -861,7 +888,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     };
     head.addEventListener('click', onAction);
     lede.addEventListener('click', onAction);
-    window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); });
+    window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); placePortraits(); });
     stage.addEventListener('click', () => show(pos + 1));
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') close();
@@ -876,6 +903,11 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
             .map(l => l.textContent.replace(/\s+/g, ' ').trim())
             .filter(t => t && !/^[〰©]/.test(t));
         data.textContent = lines.join('   ').toLowerCase();
+        // En contacto, los mismos datos del río en vivo, una línea por dato
+        const cd = document.querySelector('#cleanContact .contact-data');
+        if (cd) cd.innerHTML = lines.join(' ').toLowerCase()
+            .split(/\s+(?=agua|corriente|viento|[≈⌇○])/)
+            .map(x => `<p>${x}</p>`).join('');
     }
     setInterval(syncData, 1000);
     syncData();
