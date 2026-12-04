@@ -809,35 +809,30 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
                 .filter(g => g.length).forEach(g => cols.push(col(g, 'info-text', 'info-break')));
         }
         cols.push(col(set.side, 'info-side', 'info-gap'));
-        // Retratos del dúo, en blanco y negro, centrados debajo del texto
-        if (withBios && set.portraits && set.portraits.length) {
-            const row = document.createElement('div');
-            row.className = 'info-portraits';
-            set.portraits.forEach(pt => {
-                const im = document.createElement('img');
-                im.src = pt.src; if (pt.srcset) im.srcset = pt.srcset; im.sizes = '24vw'; im.alt = pt.alt;
-                row.append(im);
-            });
-            cols.push(row);
-        }
         return cols;
     }
 
+    let portraitTimer;
     function fillInfo() {
         info.classList.toggle('has-bios', !!current.bios);
         info.replaceChildren(...columns(current, true));
-        placePortraits();
-    }
+        const portraits = current.portraits;
+        if (!portraits || !portraits.length) return;
 
-    // Retratos en el centro vertical de la pantalla; si el texto llega más abajo, van debajo del texto
-    function placePortraits() {
-        const row = info.querySelector('.info-portraits');
-        if (!row) return;
-        const h = Math.min(innerHeight * 0.32, innerWidth * 0.26 * 535 / 800);
-        row.style.marginTop = '0px';
-        const textBottom = row.getBoundingClientRect().top + info.scrollTop;
-        const centered = innerHeight / 2 - h / 2 - textBottom;
-        row.style.marginTop = Math.max(innerHeight * 0.06, centered) + 'px';
+        const image = document.createElement('img');
+        image.className = 'info-portrait';
+        image.sizes = '26vw';
+        let next = 0;
+        function showPortrait() {
+            const portrait = portraits[next];
+            image.srcset = portrait.srcset;
+            image.src = portrait.src;
+            image.alt = portrait.alt;
+            next = (next + 1) % portraits.length;
+        }
+        showPortrait();
+        info.append(image);
+        if (portraits.length > 1) portraitTimer = setInterval(showPortrait, 6000);
     }
 
     function fillIndex() {
@@ -858,6 +853,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     }
 
     function open(layer) {
+        clearInterval(portraitTimer);
         document.body.classList.remove('info-open', 'index-open', 'contact-open');
         if (layer === 'info') fillInfo();
         if (layer === 'index') fillIndex();
@@ -868,6 +864,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     }
 
     function close(keepPhoto) {
+        clearInterval(portraitTimer);
         const wasOpen = document.body.classList.contains('layer-open');
         document.body.classList.remove('info-open', 'index-open', 'contact-open', 'layer-open');
         info.setAttribute('aria-hidden', 'true');
@@ -888,7 +885,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     };
     head.addEventListener('click', onAction);
     lede.addEventListener('click', onAction);
-    window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); placePortraits(); });
+    window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); });
     stage.addEventListener('click', () => show(pos + 1));
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') close();

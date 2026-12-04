@@ -2323,18 +2323,12 @@ body {
         grid-template-columns: repeat(3, minmax(0, 26em)) 16em;
     }
 
-    /* Retratos del dúo: en blanco y negro, centrados en la pantalla, debajo del texto */
-    .clean-info .info-portraits {
-        grid-column: 1 / -1;
-        width: calc(100vw - 2 * var(--clean-pad));
-        display: flex;
-        justify-content: center;
-        gap: 1.6em;
-        margin-top: 6vh;
-        min-height: min(32vh, 26vw * 535 / 800);
-    }
-
-    .clean-info .info-portraits img {
+    .clean-info .info-portrait {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
         display: block;
         width: auto;
         max-width: 26vw;
