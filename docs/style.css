@@ -162,6 +162,11 @@ body {
     height: 20px;
 }
 
+.sidebar-item.archive-label,
+.section-title.archive-label {
+    text-transform: none;
+}
+
 .sidebar-item.visible {
     opacity: 1;
 }
