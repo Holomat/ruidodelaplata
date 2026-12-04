@@ -2305,6 +2305,7 @@ body {
 
     /* Información: texto corrido a la izquierda, datos a la derecha, como una ficha */
     .clean-info,
+    .clean-contact,
     body.piece-view .clean-lede {
         display: grid;
         grid-template-columns: 26em 16em;
@@ -2318,28 +2319,33 @@ body {
     }
 
     .clean-info p,
+    .clean-contact p,
     .clean-lede p {
         margin: 0;
         letter-spacing: normal;
     }
 
     .clean-info .info-text p + p,
+    .clean-contact .info-text p + p,
     .clean-lede .info-text p + p {
         text-indent: 2em;
     }
 
     .clean-info .info-text p.info-break,
+    .clean-contact .info-text p.info-break,
     .clean-lede .info-text p.info-break {
         margin-top: 1.3em;
         text-indent: 0;
     }
 
     .clean-info .info-side p + p.info-gap,
+    .clean-contact .info-side p + p.info-gap,
     .clean-lede .info-side p + p.info-gap {
         margin-top: 1.3em;
     }
 
     .clean-info a,
+    .clean-contact a,
     .clean-lede a {
         color: inherit;
         text-decoration: underline;
