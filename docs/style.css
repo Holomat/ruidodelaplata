@@ -1984,6 +1984,22 @@ body {
     text-underline-offset: 3px;
 }
 
+/* Texto largo: "leer más" con el estilo de un enlace */
+.read-more summary {
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.read-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.read-more[open] summary {
+    display: none;
+}
+
 /* Dos imágenes lado a lado, también en móvil */
 .image-pair {
     display: grid;
