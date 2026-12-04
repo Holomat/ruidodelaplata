@@ -2532,10 +2532,6 @@ body {
         line-height: 1.3;
     }
 
-    .clean-count {
-        display: none;
-    }
-
     body.piece-view.layer-open .clean-lede {
         visibility: hidden;
     }

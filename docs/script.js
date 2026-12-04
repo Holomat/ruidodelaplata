@@ -650,7 +650,6 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     const info = document.getElementById('cleanInfo');
     const index = document.getElementById('cleanIndex');
     const contact = document.getElementById('cleanContact');
-    const count = home.querySelector('.clean-count');
     const data = home.querySelector('.clean-data');
     const pad = n => String(n).padStart(2, '0');
     const credit = img => {
@@ -789,8 +788,6 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
             try { localStorage.setItem('rdlp-rio', String(pos)); } catch (e) {}
             caption.innerHTML = img.credit ? `<span class="clean-muted">foto ${img.credit}</span>` : '';
         }
-        const label = current.name ? current.name + ', ' : '';
-        count.textContent = `${label}imagen ${pad(pos + 1)} de ${pad(current.images.length)}${img.credit ? ' — foto ' + img.credit : ''}`;
     }
 
     function columns(set, withBios) {
