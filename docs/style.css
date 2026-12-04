@@ -2250,6 +2250,10 @@ body {
         transition: opacity 0.45s ease;
     }
 
+    body.is-home #home .image-full img[src*="/rio-serie-5-"] {
+        filter: brightness(0.70) contrast(2.8);
+    }
+
     body.is-home #home .image-full img.is-changing {
         opacity: 0;
     }
