@@ -402,6 +402,7 @@ function animateSidebarItems(show) {
 
 // FUNCIÓN PRINCIPAL DE NAVEGACIÓN
 function showSection(targetSection) {
+    document.body.classList.toggle('is-home', targetSection === 'home');
     console.log('🔄 Mostrando sección:', targetSection);
     
     document.querySelectorAll('.section').forEach(section => {
@@ -624,3 +625,259 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }, 2000);
 });
+
+// Cinta de scroll: replica en una línea los microdatos de home (los actualiza el resto del script)
+function syncTickerData() {
+    const target = document.querySelector('.ticker-data');
+    if (!target) return;
+    const lines = [...document.querySelectorAll('.home-microdata .microdata-line')]
+        .map(line => line.textContent.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+    const text = lines.join('  ');
+    if (target.textContent !== text) target.textContent = text;
+}
+setInterval(syncTickerData, 1000);
+document.addEventListener('DOMContentLoaded', syncTickerData);
+
+// Portada desktop limpia: pase de imágenes centrado, capa de información y capa de índice.
+// Un "conjunto" es lo que se ve en el centro: el río (portada) o una performance elegida en el índice.
+// Información muestra el texto del conjunto activo; el índice muestra todos los afiches de performance.
+(function () {
+    const home = document.getElementById('home');
+    const head = document.querySelector('.clean-head');
+    if (!home || !head) return;
+    const stage = home.querySelector('.image-full img');
+    const info = document.getElementById('cleanInfo');
+    const index = document.getElementById('cleanIndex');
+    const contact = document.getElementById('cleanContact');
+    const count = home.querySelector('.clean-count');
+    const data = home.querySelector('.clean-data');
+    const pad = n => String(n).padStart(2, '0');
+    const credit = img => {
+        const cap = img.closest('.image-full') && img.closest('.image-full').querySelector('.photo-caption');
+        return cap ? cap.textContent.replace('©', '').trim().toLowerCase() : '';
+    };
+    const shot = img => ({ src: img.currentSrc || img.src, srcset: img.getAttribute('srcset') || '', alt: img.alt, credit: credit(img) });
+
+    // Conjunto del río: la foto de portada y la serie del río (assets/fotos/rio-serie-N).
+    // El río siempre está cambiando: cada visita y cada regreso a la portada muestra otra foto
+    const RIVER_SERIES = 6;
+    const homeImg = document.querySelector('img[src*="/inicio-800"]');
+    const seriesShot = n => ({
+        src: `assets/fotos/rio-serie-${n}-800.webp`,
+        srcset: `assets/fotos/rio-serie-${n}-800.webp 800w, assets/fotos/rio-serie-${n}-1400.webp 1400w`,
+        alt: 'Río de la Plata',
+        credit: 'victoria ismach'
+    });
+    // Texto de una sección; cada bloque (por ejemplo, cada persona) arranca con un corte (null)
+    const sectionText = id => {
+        const s = document.getElementById(id);
+        if (!s) return [];
+        return [...s.querySelectorAll('.text-block')].flatMap((t, i) => {
+            const ps = [...t.querySelectorAll('p:not(.idea)')].map(p => p.innerHTML.replace(/<strong>(.*?)<\/strong>/, '$1'));
+            return i > 0 ? [null, ...ps] : ps;
+        });
+    };
+    const riverSet = {
+        name: '',
+        images: [...(homeImg ? [shot(homeImg)] : []), ...Array.from({ length: RIVER_SERIES }, (_, i) => seriesShot(i + 1))],
+        text: [...sectionText('ruido'), null, ...sectionText('hacemos')],
+        bios: sectionText('quienes'),
+        side: ['Montevideo, Uruguay', null, '<a href="mailto:hola@riodelaplata.info">hola@riodelaplata.info</a>', null, 'Para presentaciones, colaboraciones y exhibiciones.']
+    };
+
+    // Performances: cada bloque de texto con las imágenes que lo preceden
+    const pieces = [];
+    const perf = document.getElementById('performance');
+    if (perf) {
+        let imgs = [];
+        perf.querySelectorAll('.image-full, .text-block').forEach(el => {
+            if (el.classList.contains('image-full')) { imgs.push(...el.querySelectorAll('img')); return; }
+            const title = el.querySelector('.piece-title');
+            if (!title) { imgs = []; return; }
+            const meta = el.querySelector('.piece-meta');
+            const copy = el.cloneNode(true);
+            copy.querySelectorAll('.piece-title, .piece-meta, summary').forEach(n => n.remove());
+            const metaText = meta ? meta.textContent : '';
+            const date = (metaText.match(/\d{1,2} de [a-záéíóú]+ de \d{4}/i) || [''])[0];
+            // El afiche va al índice; si la pieza tiene fotos, adentro se muestran solo las fotos
+            const all = imgs.map(shot);
+            const photos = all.filter(im => !/\/afiche-/.test(im.src));
+            pieces.push({
+                date,
+                name: title.textContent.trim(),
+                thumb: all[0],
+                images: photos.length ? photos : all,
+                // cada <p> es un párrafo con sangría; los saltos de línea internos se vuelven texto corrido
+                text: [...copy.querySelectorAll('p')].map(p => p.innerHTML.replace(/\s*<br\s*\/?>\s*/g, ' ')),
+                side: [title.textContent.trim(), ...(meta ? meta.innerHTML.split('<br>') : [])]
+            });
+            imgs = [];
+        });
+    }
+
+    let current = riverSet;
+    let pos = 0;
+    const lede = home.querySelector('.clean-lede');
+    const caption = home.querySelector('.image-full .photo-caption');
+
+    // Vista de performance: navegación y texto de la pieza en un solo párrafo arriba,
+    // afiche centrado y debajo "número  nombre  fecha"
+    function setView() {
+        const isPiece = current !== riverSet;
+        document.body.classList.toggle('piece-view', isPiece);
+        if (!isPiece) { lede.replaceChildren(); return; }
+        const n = pieces.indexOf(current) + 1;
+        // Mismo armado que información: texto en párrafos con sangría | ficha (nombre, lugar, fecha)
+        lede.replaceChildren(...columns(current, false));
+        caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
+        fitLede();
+    }
+
+    // Un texto largo no crece hacia abajo: se reparte en más columnas de 26em hacia la derecha,
+    // así el afiche conserva su lugar en el centro de la pantalla
+    function fitLede() {
+        const text = lede.querySelector('.info-text');
+        if (!text) return;
+        lede.style.gridTemplateColumns = '';
+        text.style.columns = '';
+        const em = parseFloat(getComputedStyle(lede).fontSize);
+        const maxH = innerHeight * 0.24;
+        const h = text.offsetHeight;
+        if (h > maxH) {
+            const room = Math.floor((lede.clientWidth / em - 3.2 - 16 - 1.6 + 1.6) / (26 + 1.6));
+            const n = Math.max(1, Math.min(Math.ceil(h / maxH), room));
+            lede.style.gridTemplateColumns = `${n * 26 + (n - 1) * 1.6}em 16em`;
+            text.style.columns = String(n);
+            text.style.columnGap = '1.6em';
+        }
+        home.style.setProperty('--lede-h', lede.offsetHeight + 'px');
+    }
+
+    // Foto al azar de la serie del río, distinta de la que se vio la última vez
+    function randomRiver() {
+        const n = riverSet.images.length;
+        let last = -1;
+        try { last = parseInt(localStorage.getItem('rdlp-rio') || '-1', 10); } catch (e) {}
+        if (current === riverSet && stage.dataset.started) last = pos;
+        let next = Math.floor(Math.random() * n);
+        if (n > 1 && next === last) next = (next + 1 + Math.floor(Math.random() * (n - 1))) % n;
+        return next;
+    }
+
+    function show(i) {
+        if (!current.images.length) return;
+        setView();
+        pos = (i + current.images.length) % current.images.length;
+        const img = current.images[pos];
+        stage.classList.add('is-changing');
+        setTimeout(() => {
+            const reveal = () => stage.classList.remove('is-changing');
+            stage.loading = 'eager';
+            stage.onload = stage.onerror = reveal;
+            stage.removeAttribute('srcset');
+            if (img.srcset) stage.setAttribute('srcset', img.srcset);
+            stage.sizes = '62vw';
+            stage.src = img.src;
+            stage.alt = img.alt;
+            if (stage.complete) reveal();
+            setTimeout(reveal, 1500);
+        }, current === riverSet && i === 0 && !stage.dataset.started ? 0 : 300);
+        stage.dataset.started = '1';
+        if (current === riverSet) {
+            try { localStorage.setItem('rdlp-rio', String(pos)); } catch (e) {}
+            caption.innerHTML = img.credit ? `<span class="clean-muted">foto ${img.credit}</span>` : '';
+        }
+        const label = current.name ? current.name + ', ' : '';
+        count.textContent = `${label}imagen ${pad(pos + 1)} de ${pad(current.images.length)}${img.credit ? ' — foto ' + img.credit : ''}`;
+    }
+
+    function columns(set, withBios) {
+        const p = (html, cls) => { const n = document.createElement('p'); if (cls) n.className = cls; n.innerHTML = html; return n; };
+        const col = (list, cls, breakCls) => {
+            const box = document.createElement('div');
+            box.className = cls;
+            let brk = false;
+            list.forEach(t => { if (t === null) { brk = true; return; } box.append(p(t, brk ? breakCls : '')); brk = false; });
+            return box;
+        };
+        // Columnas: texto | bios (si hay) | ficha
+        const cols = [col(set.text, 'info-text', 'info-break')];
+        if (withBios && set.bios) cols.push(col(set.bios, 'info-text', 'info-break'));
+        cols.push(col(set.side, 'info-side', 'info-gap'));
+        return cols;
+    }
+
+    function fillInfo() {
+        info.classList.toggle('has-bios', !!current.bios);
+        info.replaceChildren(...columns(current, true));
+    }
+
+    function fillIndex() {
+        const grid = document.createElement('div');
+        grid.className = 'index-grid';
+        pieces.forEach((pc, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const im = document.createElement('img');
+            const first = pc.thumb;
+            if (first) { im.src = first.src; if (first.srcset) im.srcset = first.srcset; im.sizes = '12vw'; im.alt = first.alt; }
+            b.append(im);
+            b.insertAdjacentHTML('beforeend', `<span class="index-num">${pad(i + 1)}</span>${pc.name}`);
+            b.addEventListener('click', () => { current = pc; close(true); show(0); });
+            grid.append(b);
+        });
+        index.replaceChildren(grid);
+    }
+
+    function open(layer) {
+        document.body.classList.remove('info-open', 'index-open', 'contact-open');
+        if (layer === 'info') fillInfo();
+        if (layer === 'index') fillIndex();
+        document.body.classList.add(layer + '-open', 'layer-open');
+        info.setAttribute('aria-hidden', layer !== 'info');
+        index.setAttribute('aria-hidden', layer !== 'index');
+        contact.setAttribute('aria-hidden', layer !== 'contact');
+    }
+
+    function close(keepPhoto) {
+        const wasOpen = document.body.classList.contains('layer-open');
+        document.body.classList.remove('info-open', 'index-open', 'contact-open', 'layer-open');
+        info.setAttribute('aria-hidden', 'true');
+        contact.setAttribute('aria-hidden', 'true');
+        index.setAttribute('aria-hidden', 'true');
+        // Al volver del menú a la portada, el río ya cambió
+        if (wasOpen && !keepPhoto && current === riverSet) show(randomRiver());
+    }
+
+    const onAction = e => {
+        const action = e.target.closest('[data-action]');
+        if (!action) return;
+        const a = action.dataset.action;
+        if (a === 'home') { close(true); current = riverSet; show(randomRiver()); }
+        else if (a === 'close') close();
+        else if (document.body.classList.contains(a + '-open')) close();
+        else open(a);
+    };
+    head.addEventListener('click', onAction);
+    lede.addEventListener('click', onAction);
+    window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); });
+    stage.addEventListener('click', () => show(pos + 1));
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') close();
+        if (document.body.classList.contains('layer-open')) return;
+        if (e.key === 'ArrowRight') show(pos + 1);
+        if (e.key === 'ArrowLeft') show(pos - 1);
+    });
+
+    // Datos del río en vivo, en una línea y en minúscula, sin jerarquía propia
+    function syncData() {
+        const lines = [...home.querySelectorAll('.home-microdata .microdata-line')]
+            .map(l => l.textContent.replace(/\s+/g, ' ').trim())
+            .filter(t => t && !/^[〰©]/.test(t));
+        data.textContent = lines.join('   ').toLowerCase();
+    }
+    setInterval(syncData, 1000);
+    syncData();
+    show(randomRiver());
+})();

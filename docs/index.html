@@ -6,10 +6,10 @@
     <title>Río de la Plata</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-home">
     <!-- NAVBAR MÓVIL -->
     <nav class="navbar mobile-only">
         <h1 class="navbar-title" onclick="showSection('home')">río de la plata</h1>
@@ -53,6 +53,17 @@
         <main class="content-area">
             <!-- Sección Home -->
             <section id="home" class="section active">
+                <!-- Portada desktop limpia: nombre a la izquierda; información, índice y email a la derecha -->
+                <header class="clean-head desktop-only">
+                    <button type="button" class="clean-title" data-action="home">rio de la plata</button>
+                    <nav class="clean-nav" aria-label="Portada">
+                        <button type="button" data-action="info" aria-controls="cleanInfo">información</button>
+                        <button type="button" data-action="index" aria-controls="cleanIndex">índice</button>
+                        <button type="button" data-action="contact" aria-controls="cleanContact">contacto</button>
+                        <button type="button" class="clean-close" data-action="close">(cerrar)</button>
+                    </nav>
+                </header>
+
                 <div class="content-block">
                     <div class="image-full">
                         <img src="assets/fotos/inicio-800.webp" srcset="assets/fotos/inicio-800.webp 800w, assets/fotos/inicio-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="536" fetchpriority="high" decoding="async" alt="Río de la Plata - Inicio" class="section-image">
@@ -60,8 +71,33 @@
                     </div>
                 </div>
                 
-                <!-- Microdatos flotantes en home - solo móvil -->
-                <div class="home-microdata mobile-only">
+                <!-- Vista de una performance: la navegación abre un párrafo corrido con el texto de la pieza -->
+                <div class="clean-lede desktop-only" aria-live="polite"></div>
+
+                <!-- Pie de la portada desktop: número de imagen y datos del río en vivo -->
+                <footer class="clean-foot desktop-only" aria-live="polite">
+                    <p class="clean-count"></p>
+                    <p class="clean-data"></p>
+                </footer>
+
+                <!-- Capas de la portada desktop -->
+                <div class="clean-layer clean-info desktop-only" id="cleanInfo" aria-hidden="true"></div>
+                <div class="clean-layer clean-index desktop-only" id="cleanIndex" aria-hidden="true"></div>
+                <div class="clean-layer clean-info clean-contact desktop-only" id="cleanContact" aria-hidden="true">
+                    <div class="info-text">
+                        <p>Para presentaciones, colaboraciones y exhibiciones, escribinos.</p>
+                    </div>
+                    <div class="info-side">
+                        <p>mail</p>
+                        <p><a href="mailto:hola@riodelaplata.info">hola@riodelaplata.info</a></p>
+                        <p class="info-gap">instagram</p>
+                        <p><a href="https://www.instagram.com/riodelaplata_uy/" target="_blank" rel="noopener">@riodelaplata_uy</a></p>
+                        <p class="info-gap">Montevideo, Uruguay</p>
+                    </div>
+                </div>
+
+                <!-- Microdatos en home: flotantes en móvil, bajo la foto en la portada desktop -->
+                <div class="home-microdata">
                     <div class="microdata-container visible">
                         <div class="microdata-technical">
                             <div class="microdata-readings">
@@ -328,7 +364,8 @@
     <!-- Scroll fijo en la parte inferior -->
     <div class="scroll-bar-fixed" id="scrollBarFixed">
         <div class="scroll-content-fixed">
-            • ESCUCHAMOS EL RÍO • GRABACIONES DE CAMPO, DRONES, CINTA Y VOZ • RAMBLA SUR, MONTEVIDEO •
+            <span class="ticker-text">• ESCUCHAMOS EL RÍO • GRABACIONES DE CAMPO, DRONES, CINTA Y VOZ • RAMBLA SUR, MONTEVIDEO •</span>
+            <span class="ticker-data" aria-hidden="true"></span>
         </div>
         <button class="scroll-close-btn" onclick="closeScrollBar()">×</button>
     </div>

@@ -1530,7 +1530,7 @@ body {
     font-style: normal;
     letter-spacing: var(--letter-spacing);
     text-transform: uppercase;
-    animation: scroll-left 45s linear infinite;
+    animation: scroll-left 90s linear infinite;
     padding-left: 100%;
     font-family: var(--primary-font);
     flex: 1;
@@ -2109,5 +2109,448 @@ body {
 
     .scroll-content-fixed {
         font-size: calc(var(--t-small) * 1.2);
+    }
+}
+
+/* PORTADA DESKTOP LIMPIA
+   Una foto centrada sobre blanco, un solo tamaño de letra para todo y tres capas:
+   foto (pase de imágenes), información (texto sobre la foto velada) e índice (afiches de performance).
+   La jerarquía la dan el gris y la posición, nunca el tamaño ni el peso */
+:root {
+    --clean-size: clamp(13px, 0.95vw, 16px);
+    --clean-gray: #9b9b9b;
+    --clean-bg: #ffffff;
+    --clean-pad: 16px;
+}
+
+@media (min-width: 768px) {
+    body.is-home {
+        background: var(--clean-bg);
+    }
+
+    body.is-home .sidebar,
+    body.is-home .scroll-bar-fixed,
+    body.is-home #home .home-microdata {
+        display: none !important;
+    }
+
+    body.is-home .content-area {
+        width: 100%;
+        height: 100vh;
+        margin-left: 0;
+        padding: 0;
+        overflow: hidden;
+        background: var(--clean-bg);
+    }
+
+    body.is-home #home.active {
+        display: block;
+        height: 100vh;
+        position: relative;
+    }
+
+    /* Texto: un tamaño, un peso */
+    .clean-head,
+    .clean-foot,
+    .clean-layer {
+        font-family: var(--primary-font);
+        font-size: var(--clean-size);
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: 0;
+        color: var(--color-black);
+    }
+
+    .clean-head button,
+    .clean-head a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .clean-head {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 10px var(--clean-pad);
+    }
+
+    .clean-nav {
+        display: flex;
+        gap: 0.9em;
+    }
+
+    .clean-close {
+        display: none;
+    }
+
+    /* (cerrar) siempre arriba a la derecha, esté donde esté la navegación */
+    body.layer-open .clean-close {
+        display: inline;
+        position: fixed;
+        top: 10px;
+        right: var(--clean-pad);
+    }
+
+    /* Con una capa abierta, lo demás pasa a gris */
+    body.layer-open .clean-title,
+    body.layer-open .clean-nav > :not(.clean-close) {
+        color: var(--clean-gray);
+    }
+
+    body.info-open .clean-nav [data-action="info"],
+    body.contact-open .clean-nav [data-action="contact"],
+    body.index-open .clean-nav [data-action="index"] {
+        color: var(--color-black);
+    }
+
+    .clean-head button:hover,
+    .clean-head a:hover {
+        color: var(--color-black) !important;
+    }
+
+    /* Foto centrada, con aire blanco alrededor */
+    body.is-home #home .content-block {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 58px var(--clean-pad) 58px;
+    }
+
+    body.is-home #home .image-full {
+        width: auto;
+        height: 100%;
+        margin: 0;
+        float: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    body.is-home #home .image-full img {
+        max-width: min(62vw, 100%);
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        cursor: e-resize;
+        transition: opacity 0.45s ease;
+    }
+
+    body.is-home #home .image-full img.is-changing {
+        opacity: 0;
+    }
+
+    body.is-home #home .photo-caption {
+        display: none;
+    }
+
+    .clean-foot {
+        position: fixed;
+        left: var(--clean-pad);
+        bottom: 10px;
+        z-index: 30;
+    }
+
+    .clean-foot p {
+        margin: 0;
+    }
+
+    .clean-data {
+        color: var(--clean-gray);
+    }
+
+    /* Con una capa abierta, el pie se retira para no competir con el texto */
+    .clean-foot {
+        transition: opacity 0.45s ease;
+    }
+
+    body.layer-open .clean-foot {
+        opacity: 0.12;
+    }
+
+    /* Capas: velo blanco sobre la foto, el texto aparece encima */
+    .clean-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.93);
+        padding: 10px var(--clean-pad) 90px;
+        overflow-y: auto;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+    }
+
+    body.info-open #cleanInfo,
+    body.contact-open #cleanContact,
+    body.index-open .clean-index {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.45s ease, visibility 0s;
+    }
+
+    /* Información: texto corrido a la izquierda, datos a la derecha, como una ficha */
+    .clean-info,
+    body.piece-view .clean-lede {
+        display: grid;
+        grid-template-columns: 26em 16em;
+        column-gap: 1.6em;
+        align-content: start;
+    }
+
+    /* Portada: texto del dúo | bios | ficha */
+    .clean-info.has-bios {
+        grid-template-columns: 26em 26em 16em;
+    }
+
+    .clean-info p,
+    .clean-lede p {
+        margin: 0;
+        letter-spacing: normal;
+    }
+
+    .clean-info .info-text p + p,
+    .clean-lede .info-text p + p {
+        text-indent: 2em;
+    }
+
+    .clean-info .info-text p.info-break,
+    .clean-lede .info-text p.info-break {
+        margin-top: 1.3em;
+        text-indent: 0;
+    }
+
+    .clean-info .info-side p + p.info-gap,
+    .clean-lede .info-side p + p.info-gap {
+        margin-top: 1.3em;
+    }
+
+    .clean-info a,
+    .clean-lede a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.15em;
+    }
+
+    /* Índice: afiches en fila, mismo ancho, alineados arriba, número y nombre debajo */
+    /* Afiches centrados en la pantalla, en ambos ejes */
+    .clean-index {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 2.6em;
+        padding-bottom: 2.6em;
+    }
+
+    .clean-index .index-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, 9.5em);
+        justify-content: center;
+        width: 100%;
+        max-height: 100%;
+        margin: 0;
+        gap: 2.2em 0.9em;
+        align-items: start;
+    }
+
+    .clean-index button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .clean-index img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-bottom: 0.7em;
+        transition: opacity 0.3s ease;
+    }
+
+    .clean-index button:hover img {
+        opacity: 0.75;
+    }
+
+    .clean-index .index-num {
+        display: inline-block;
+        min-width: 2em;
+    }
+
+}
+
+.ticker-data {
+    display: none;
+}
+
+/* PORTADA (desktop): foto arriba a la izquierda, contador debajo; la navegación al pie,
+   en una línea: rio de la plata · información · índice · email */
+@media (min-width: 768px) {
+    body.is-home .clean-head {
+        top: auto;
+        bottom: 0;
+        right: auto;
+        justify-content: flex-start;
+        gap: 2.2em;
+    }
+
+    body.is-home:not(.piece-view) #home .content-block {
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: 8px var(--clean-pad) 60px var(--clean-pad);
+    }
+
+    body.is-home:not(.piece-view) #home .image-full {
+        flex-direction: column;
+        align-items: flex-start;
+        width: fit-content;
+        height: auto;
+        max-height: 100%;
+        gap: 0.6em;
+    }
+
+    body.is-home:not(.piece-view) #home .image-full img {
+        max-width: 63vw;
+        max-height: calc(100vh - 110px);
+        cursor: e-resize;
+    }
+
+    body.is-home:not(.piece-view) #home .photo-caption {
+        display: flex;
+        align-self: stretch;
+        justify-content: flex-end;
+        min-height: 1.3em;
+        font-family: var(--primary-font);
+        font-size: var(--clean-size);
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        line-height: 1.3;
+        text-align: right;
+        margin: 0;
+        color: var(--color-black);
+    }
+
+    body.is-home:not(.piece-view) .clean-foot {
+        display: none;
+    }
+}
+
+/* VISTA DE PERFORMANCE (desktop): texto corrido arriba a todo el ancho, con la navegación
+   al comienzo del párrafo; afiche centrado con mucho aire; debajo número, nombre y fecha */
+@media (min-width: 768px) {
+    .clean-lede {
+        display: none;
+    }
+
+    body.piece-view .clean-lede {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        padding: 10px var(--clean-pad);
+        font-family: var(--primary-font);
+        font-size: var(--clean-size);
+        font-weight: 400;
+        line-height: 1.3;
+        color: var(--color-black);
+    }
+
+    .clean-lede p {
+        margin: 0;
+    }
+
+    .clean-lede button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .clean-lede button:hover,
+    .clean-lede a:hover {
+        color: var(--clean-gray);
+    }
+
+    /* El menú queda siempre abajo; número, nombre y datos suben una línea */
+    body.piece-view .clean-foot {
+        bottom: calc(10px + 1.3em + 0.9em);
+        font-size: var(--clean-size);
+        line-height: 1.3;
+    }
+
+    .clean-count {
+        display: none;
+    }
+
+    body.piece-view.layer-open .clean-lede {
+        visibility: hidden;
+    }
+
+    body.piece-view #home .content-block {
+        /* margen igual arriba y abajo: el afiche queda en el centro exacto de la pantalla */
+        padding: max(calc(var(--lede-h, 60px) + 3vh), 12vh) var(--clean-pad);
+    }
+
+    body.piece-view #home .image-full {
+        flex-direction: column;
+        gap: 0.9em;
+    }
+
+    body.piece-view #home .image-full img {
+        max-height: min(62vh, 100% - 2.5em);
+        max-width: 40vw;
+    }
+
+    /* Sin pie bajo el afiche: número, nombre y fecha ya están en el texto y en el pie de página */
+    body.piece-view #home .photo-caption {
+        display: none;
+        gap: 1.1em;
+        justify-content: center;
+        font-family: var(--primary-font);
+        font-size: var(--clean-size);
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        line-height: 1.3;
+        margin: 0;
+        color: var(--color-black);
+    }
+
+    .clean-muted {
+        color: var(--clean-gray);
+    }
+
+    /* crédito de foto: 20% más claro que el gris secundario */
+    #home .photo-caption .clean-muted {
+        color: #afafaf;
+    }
+}
+
+/* Fuera de la portada desktop, los microdatos de home no se muestran (en desktop los lleva el menú lateral) */
+@media (min-width: 768px) {
+    body:not(.is-home) .home-microdata {
+        display: none;
     }
 }
