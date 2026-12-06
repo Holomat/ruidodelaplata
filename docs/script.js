@@ -523,7 +523,11 @@ async function updateMarineData() {
 
             ['sidebarCurrentDir', 'homeCurrentDir', 'currentDir'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = currentDir;
+                if (el) {
+                    el.textContent = currentDir;
+                    // grados hacia donde fluye la corriente (0 = norte), para orientar la flecha
+                    if (c.ocean_current_direction !== null) el.dataset.deg = c.ocean_current_direction;
+                }
             });
             ['sidebarCurrentSpeed', 'homeCurrentSpeed'].forEach(id => {
                 const el = document.getElementById(id);
@@ -860,6 +864,32 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'ArrowRight') show(pos + 1);
         if (e.key === 'ArrowLeft') show(pos - 1);
     });
+
+    // Contacto: datos del río en vivo, un dato por línea, cada uno con su signo.
+    // La flecha de corriente apunta hacia donde fluye el agua; el viento lleva tres trazos de aire
+    const contactData = document.createElement('div');
+    contactData.className = 'info-side contact-data';
+    if (contact) contact.append(contactData);
+    const val = id => { const el = document.getElementById(id); return el ? el.textContent.trim().toLowerCase() : '—'; };
+    const icon = (body, rotate) => `<svg class="data-icon" viewBox="0 0 12 12" aria-hidden="true"${rotate !== undefined ? ` style="transform:rotate(${rotate}deg)"` : ''}>${body}</svg>`;
+    const ARROW = '<path d="M6 10.5V1.8M2.8 5 6 1.8 9.2 5"/>';
+    const WIND = '<path d="M1 4h6.5a1.6 1.6 0 1 0-1.6-1.6M1 7h9a1.6 1.6 0 1 1-1.6 1.6M1 10h4.5"/>';
+    function renderContactData() {
+        if (!contact || contact.getAttribute('aria-hidden') === 'true') return;
+        const dirEl = document.getElementById('homeCurrentDir');
+        const deg = dirEl && dirEl.dataset.deg !== undefined ? Number(dirEl.dataset.deg) : null;
+        contactData.innerHTML = [
+            `● montevideo ${val('homeClock')}`,
+            `agua ${val('homeWaterTemp')}`,
+            `≈ oleaje ${val('homeWaveHeight')} m`,
+            `${deg === null ? '' : icon(ARROW, deg) + ' '}corriente ${val('homeCurrentDir')} ${val('homeCurrentSpeed')} km/h`,
+            `⌇ presión ${val('homePressure')} hpa`,
+            `${icon(WIND)} viento ${val('homeWindSpeed')} km/h`,
+            `○ humedad ${val('homeHumidity')}%`
+        ].map(t => `<p>${t}</p>`).join('');
+    }
+    setInterval(renderContactData, 1000);
+    head.addEventListener('click', () => setTimeout(renderContactData, 0));
 
     show(randomRiver());
 })();

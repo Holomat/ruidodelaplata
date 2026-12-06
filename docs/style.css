@@ -47,12 +47,13 @@ body {
 }
 
 /* CLASES DE VISIBILIDAD RESPONSIVA */
+/* Un solo sistema en todos los anchos: la versión vieja (navbar móvil) queda fuera */
 .mobile-only {
-    display: block;
+    display: none !important;
 }
 
 .desktop-only {
-    display: none;
+    display: block;
 }
 
 /* NAVBAR MÓVIL */
@@ -2123,7 +2124,7 @@ body {
     --clean-pad: 16px;
 }
 
-@media (min-width: 768px) {
+@media all {
     body.is-home {
         background: var(--clean-bg);
     }
@@ -2485,7 +2486,7 @@ body {
 
 /* PORTADA (desktop): foto arriba a la izquierda, contador debajo; la navegación al pie,
    en una línea: rio de la plata · información · índice · email */
-@media (min-width: 768px) {
+@media all {
     body.is-home .clean-head {
         top: auto;
         bottom: 0;
@@ -2538,7 +2539,7 @@ body {
 
 /* VISTA DE PERFORMANCE (desktop): texto corrido arriba a todo el ancho, con la navegación
    al comienzo del párrafo; afiche centrado con mucho aire; debajo número, nombre y fecha */
-@media (min-width: 768px) {
+@media all {
     .clean-lede {
         display: none;
     }
@@ -2627,8 +2628,185 @@ body {
 }
 
 /* Fuera de la portada desktop, los microdatos de home no se muestran (en desktop los lleva el menú lateral) */
-@media (min-width: 768px) {
+@media all {
     body:not(.is-home) .home-microdata {
         display: none;
+    }
+}
+
+/* Contacto: texto | mail e instagram | datos del río en vivo */
+.clean-contact {
+    grid-template-columns: 26em 16em 18em;
+}
+
+.contact-data .data-icon {
+    display: inline-block;
+    width: 0.85em;
+    height: 0.85em;
+    vertical-align: -0.08em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* SISTEMA LIMPIO EN TODOS LOS ANCHOS
+   Ningún texto hereda el Inter Black de la versión anterior */
+html:has(body.is-home),
+body.is-home {
+    background: var(--clean-bg);
+}
+
+body.is-home {
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+/* MÓVIL Y TABLET CHICA (hasta 767px): misma navegación al pie, la foto a todo el ancho,
+   las capas en una columna con scroll, el archivo en dos columnas y la performance
+   como lectura: imagen arriba, texto debajo */
+@media (max-width: 767px) {
+    :root {
+        --clean-pad: 8px;
+    }
+
+    body.is-home .main-layout {
+        margin-top: 0;
+        min-height: 0;
+    }
+
+    body.is-home .content-area {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    body.is-home #home.active {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    /* Portada: foto arriba, a todo el ancho, crédito debajo a la derecha */
+    body.is-home:not(.piece-view) #home .content-block {
+        padding: 8px var(--clean-pad) 60px;
+    }
+
+    body.is-home:not(.piece-view) #home .image-full {
+        width: 100%;
+    }
+
+    body.is-home:not(.piece-view) #home .image-full img {
+        width: 100%;
+        max-width: 100%;
+        max-height: 62dvh;
+        object-fit: contain;
+        object-position: left top;
+    }
+
+    /* Navegación al pie: entra en una línea a 360px */
+    body.is-home .clean-head {
+        gap: 1.6em;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        background: var(--clean-bg);
+        right: 0;
+        z-index: 40;
+    }
+
+    body.is-home .clean-nav {
+        gap: 0.8em;
+    }
+
+    /* Capas: una columna, scroll propio, aire arriba para el (cerrar) */
+    .clean-layer {
+        padding: 2.6em var(--clean-pad) 70px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .clean-info.has-bios,
+    .clean-info,
+    .clean-contact {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 1.6em;
+        padding-right: var(--clean-pad);
+    }
+
+    /* Retratos arriba, alternándose en el mismo lugar */
+    .clean-info .info-portrait {
+        position: static;
+        grid-row: 1;
+        grid-column: 1;
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        height: auto;
+    }
+
+    .clean-info .info-portrait:not(:only-of-type) {
+        animation: alternate-portrait 12s step-end infinite;
+    }
+
+    .clean-info .info-portrait + .info-portrait {
+        animation-delay: -6s;
+    }
+
+    /* Archivo: afiches en dos columnas */
+    .clean-index {
+        display: block;
+    }
+
+    .clean-index .index-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.8em var(--clean-pad);
+    }
+
+    /* Performance: imagen arriba y el texto debajo, todo en un scroll */
+    body.piece-view .content-area {
+        overflow-y: auto;
+    }
+
+    body.piece-view #home.active {
+        height: auto;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 70px;
+    }
+
+    body.piece-view #home .content-block {
+        position: static;
+        order: 1;
+        padding: 8px var(--clean-pad) 0;
+        justify-content: flex-start;
+    }
+
+    body.piece-view #home .image-full {
+        width: 100%;
+        height: auto;
+        justify-content: flex-start;
+    }
+
+    body.piece-view #home .image-full img {
+        width: 100%;
+        max-width: 100%;
+        max-height: 70dvh;
+        object-fit: contain;
+        object-position: left top;
+    }
+
+    body.piece-view .clean-lede {
+        position: static;
+        order: 2;
+        grid-template-columns: minmax(0, 1fr) !important;
+        row-gap: 1.2em;
+        padding: 1.4em var(--clean-pad) 0;
+    }
+
+    body.piece-view .clean-lede .info-side {
+        order: -1;
+        color: var(--clean-gray);
+    }
+
+    body.piece-view .clean-lede .info-text {
+        columns: auto !important;
     }
 }
