@@ -2319,7 +2319,6 @@ body {
 
     .clean-info.has-bios {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        padding-right: calc(26vw + 2 * var(--clean-pad));
         scrollbar-width: none;
     }
 
@@ -2343,6 +2342,21 @@ body {
         max-width: 26vw;
         max-height: 32vh;
         filter: grayscale(1);
+    }
+
+    @media (min-width: 1200px) {
+        .clean-info.has-bios {
+            grid-template-rows: auto 1fr;
+            row-gap: var(--clean-pad);
+            padding-bottom: var(--clean-pad);
+        }
+
+        .clean-info .info-portrait {
+            position: static;
+            grid-column: 4;
+            place-self: end;
+            max-width: 100%;
+        }
     }
 
     @media (max-width: 1199px) {
