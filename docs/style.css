@@ -2651,6 +2651,69 @@ body {
     stroke-linejoin: round;
 }
 
+/* Reproductor de audio: del ancho de la columna, a continuación del último párrafo */
+.audio-player {
+    margin-top: 1.6em;
+    break-inside: avoid;
+    text-indent: 0;
+}
+
+.audio-player .ap-time {
+    margin: 0 0 0.35em;
+    text-align: right;
+    text-indent: 0 !important;
+    color: var(--clean-gray);
+    font-variant-numeric: tabular-nums;
+}
+
+.audio-player .ap-line {
+    position: relative;
+    height: 14px;
+    cursor: pointer;
+    touch-action: none;
+    outline: none;
+}
+
+.audio-player .ap-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid #c8c8c8;
+}
+
+.audio-player .ap-line:focus-visible::before {
+    border-top-color: var(--color-black);
+}
+
+.audio-player .ap-head {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: #e5452b;
+}
+
+.audio-player .ap-toggle {
+    display: block;
+    margin: 1.1em auto 0;
+    padding: 0.3em;
+    background: none;
+    border: 0;
+    color: var(--color-black);
+    cursor: pointer;
+    line-height: 0;
+}
+
+.audio-player .ap-toggle svg {
+    width: 1.7em;
+    height: 1.7em;
+    fill: currentColor;
+}
+
 /* SISTEMA LIMPIO EN TODOS LOS ANCHOS
    Ningún texto hereda el Inter Black de la versión anterior */
 html:has(body.is-home),

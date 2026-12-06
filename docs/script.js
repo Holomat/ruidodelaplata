@@ -685,6 +685,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 date,
                 name: title.textContent.trim(),
                 thumb: all[0],
+                audio: el.dataset.audio || '',
                 images: photos.length ? photos : all,
                 // cada <p> es un párrafo con sangría; los saltos de línea internos se vuelven texto corrido
                 text: [...copy.querySelectorAll('p')].map(p => p.innerHTML.replace(/\s*<br\s*\/?>\s*/g, ' ')),
@@ -707,13 +708,71 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!isPiece) { lede.replaceChildren(); return; }
         const n = pieces.indexOf(current) + 1;
         // Mismo armado que información: texto en párrafos con sangría | ficha (nombre, lugar, fecha)
+        if (activeAudio) activeAudio.pause();
         lede.replaceChildren(...columns(current));
+        if (current.audio) lede.querySelector('.info-text').append(audioPlayer(current.audio));
         caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
         fitLede();
     }
 
     // Un texto largo no crece hacia abajo: se reparte en más columnas de 26em hacia la derecha,
     // así el afiche conserva su lugar en el centro de la pantalla
+    // Reproductor: línea de tiempo arriba (con el cabezal rojo y el tiempo transcurrido)
+    // y debajo, centrado, el triángulo de play que pasa a cuadrado mientras suena
+    let activeAudio = null;
+    const hms = s => [s / 3600, (s % 3600) / 60, s % 60].map(n => pad(Math.floor(n))).join(':');
+    const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg>';
+    const STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10"/></svg>';
+    function audioPlayer(src) {
+        const box = document.createElement('div');
+        box.className = 'audio-player';
+        box.innerHTML = `<p class="ap-time">00:00:00</p>
+            <div class="ap-line" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>
+            <button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button>`;
+        const audio = new Audio();
+        audio.preload = 'metadata';
+        audio.src = src;
+        activeAudio = audio;
+        const time = box.querySelector('.ap-time');
+        const line = box.querySelector('.ap-line');
+        const head = box.querySelector('.ap-head');
+        const toggle = box.querySelector('.ap-toggle');
+        const paint = () => {
+            const d = audio.duration || 0;
+            const p = d ? audio.currentTime / d : 0;
+            head.style.left = (p * 100) + '%';
+            time.textContent = hms(audio.currentTime || 0);
+            line.setAttribute('aria-valuemax', Math.floor(d));
+            line.setAttribute('aria-valuenow', Math.floor(audio.currentTime || 0));
+            line.setAttribute('aria-valuetext', hms(audio.currentTime || 0) + ' de ' + hms(d));
+        };
+        const state = playing => {
+            toggle.innerHTML = playing ? STOP : PLAY;
+            toggle.setAttribute('aria-label', playing ? 'Detener' : 'Reproducir');
+        };
+        audio.addEventListener('timeupdate', paint);
+        audio.addEventListener('loadedmetadata', paint);
+        audio.addEventListener('play', () => state(true));
+        audio.addEventListener('pause', () => state(false));
+        audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); });
+        toggle.addEventListener('click', () => { if (audio.paused) audio.play(); else audio.pause(); });
+        // La línea se toca o se arrastra para ir a otro momento; con el teclado, de a 10 segundos
+        const seek = e => {
+            const r = line.getBoundingClientRect();
+            if (audio.duration) audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+            paint();
+        };
+        line.addEventListener('pointerdown', e => { line.setPointerCapture(e.pointerId); seek(e); });
+        line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) seek(e); });
+        line.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault(); e.stopPropagation();
+                audio.currentTime = Math.max(0, audio.currentTime + (e.key === 'ArrowRight' ? 10 : -10));
+            }
+        });
+        return box;
+    }
+
     function fitLede() {
         const text = lede.querySelector('.info-text');
         if (!text) return;
@@ -721,7 +780,11 @@ document.addEventListener('DOMContentLoaded', function() {
         text.style.columns = '';
         const em = parseFloat(getComputedStyle(lede).fontSize);
         const maxH = innerHeight * 0.24;
+        // el reproductor no cuenta para decidir columnas: va a continuación del último párrafo
+        const player = text.querySelector('.audio-player');
+        if (player) player.remove();
         const h = text.offsetHeight;
+        if (player) text.append(player);
         if (h > maxH) {
             const room = Math.floor((lede.clientWidth / em - 3.2 - 16 - 1.6 + 1.6) / (26 + 1.6));
             const n = Math.max(1, Math.min(Math.ceil(h / maxH), room));
