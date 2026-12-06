@@ -785,10 +785,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        const sections = ['ruido', 'hacemos', 'quienes'].map(id => {
+        const sections = Array.from(document.querySelectorAll('#informacion .text-block'), block => {
             const column = document.createElement('div');
             column.className = 'info-text';
-            document.getElementById(id).querySelectorAll('.text-block > h2, .text-block > p').forEach(node => {
+            block.querySelectorAll(':scope > h2, :scope > p').forEach(node => {
                 const copy = node.cloneNode(true);
                 if (copy.tagName === 'H2') copy.className = 'info-heading';
                 column.append(copy);

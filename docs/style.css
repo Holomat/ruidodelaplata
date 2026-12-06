@@ -2318,7 +2318,7 @@ body {
     }
 
     .clean-info.has-bios {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         padding-right: calc(26vw + 2 * var(--clean-pad));
         scrollbar-width: none;
     }
