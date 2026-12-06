@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261204g">
+    <link rel="stylesheet" href="style.css?v=20261206">
 </head>
 <body class="is-home">
     <!-- NAVBAR MÓVIL -->
@@ -25,10 +25,8 @@
             </div>
             
             <nav class="sidebar-nav">
-                <button class="sidebar-item active" onclick="showSection('quienes')">quienes somos</button>
-                <button class="sidebar-item" onclick="showSection('hacemos')">que hacemos</button>
-                <button class="sidebar-item" onclick="showSection('ruido')">que es ruido de la plata</button>
-                <button class="sidebar-item archive-label" onclick="showSection('performance')">Archivo</button>
+                <button class="sidebar-item" onclick="showSection('informacion')">información</button>
+                <button class="sidebar-item" onclick="showSection('performance')">archivo</button>
                 <!-- OCULTO: radio del rio -->
                 <!-- <button class="sidebar-item" onclick="showSection('radio')">radio del rio</button> -->
                 <button class="sidebar-item" onclick="showSection('contacto')">contacto</button>
@@ -38,10 +36,10 @@
             <div class="microdata-container">
                 <div class="microdata-technical">
                     <div class="microdata-readings">
-                        <div class="microdata-line">● MONTEVIDEO <span id="sidebarClock">14:32:47</span></div>
-                        <div class="microdata-line">AGUA <span id="sidebarWaterTemp">—</span> ≈ OLEAJE <span id="sidebarWaveHeight">—</span>m</div>
-                        <div class="microdata-line">CORRIENTE <span id="sidebarCurrentDir">—</span> <span id="sidebarCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="sidebarPressure">1013.2</span> hPa</div>
-                        <div class="microdata-line">VIENTO <span id="sidebarWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="sidebarHumidity">78</span>%</div>
+                        <div class="microdata-line" hidden>● MONTEVIDEO <span id="sidebarClock">14:32:47</span></div>
+                        <div class="microdata-line" hidden>AGUA <span id="sidebarWaterTemp">—</span> ≈ OLEAJE <span id="sidebarWaveHeight">—</span>m</div>
+                        <div class="microdata-line" hidden>CORRIENTE <span id="sidebarCurrentDir">—</span> <span id="sidebarCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="sidebarPressure">1013.2</span> hPa</div>
+                        <div class="microdata-line" hidden>VIENTO <span id="sidebarWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="sidebarHumidity">78</span>%</div>
                         <div class="microdata-line">〰️</div>
                         <div class="microdata-line">© 2026</div>
                     </div>
@@ -58,7 +56,7 @@
                     <button type="button" class="clean-title" data-action="home">rio de la plata</button>
                     <nav class="clean-nav" aria-label="Portada">
                         <button type="button" data-action="info" aria-controls="cleanInfo">información</button>
-                        <button type="button" data-action="index" aria-controls="cleanIndex">Archivo</button>
+                        <button type="button" data-action="index" aria-controls="cleanIndex">archivo</button>
                         <button type="button" data-action="contact" aria-controls="cleanContact">contacto</button>
                         <button type="button" class="clean-close" data-action="close">(cerrar)</button>
                     </nav>
@@ -74,11 +72,6 @@
                 <!-- Vista de una performance: la navegación abre un párrafo corrido con el texto de la pieza -->
                 <div class="clean-lede desktop-only" aria-live="polite"></div>
 
-                <!-- Datos del río en vivo -->
-                <footer class="clean-foot desktop-only" aria-live="polite">
-                    <p class="clean-data"></p>
-                </footer>
-
                 <!-- Capas de la portada desktop -->
                 <div class="clean-layer clean-info desktop-only" id="cleanInfo" aria-hidden="true"></div>
                 <div class="clean-layer clean-index desktop-only" id="cleanIndex" aria-hidden="true"></div>
@@ -93,7 +86,6 @@
                         <p><a href="https://www.instagram.com/riodelaplata_uy/" target="_blank" rel="noopener">@riodelaplata_uy</a></p>
                         <p class="info-gap">Montevideo, Uruguay</p>
                     </div>
-                    <div class="info-side contact-data"></div>
                 </div>
 
                 <!-- Microdatos en home: flotantes en móvil, bajo la foto en la portada desktop -->
@@ -101,10 +93,10 @@
                     <div class="microdata-container visible">
                         <div class="microdata-technical">
                             <div class="microdata-readings">
-                                <div class="microdata-line">● MONTEVIDEO <span id="homeClock">14:32:47</span></div>
-                                <div class="microdata-line">AGUA <span id="homeWaterTemp">—</span> ≈ OLEAJE <span id="homeWaveHeight">—</span>m</div>
-                                <div class="microdata-line">CORRIENTE <span id="homeCurrentDir">—</span> <span id="homeCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="homePressure">1013.2</span> hPa</div>
-                                <div class="microdata-line">VIENTO <span id="homeWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="homeHumidity">78</span>%</div>
+                                <div class="microdata-line" hidden>● MONTEVIDEO <span id="homeClock">14:32:47</span></div>
+                                <div class="microdata-line" hidden>AGUA <span id="homeWaterTemp">—</span> ≈ OLEAJE <span id="homeWaveHeight">—</span>m</div>
+                                <div class="microdata-line" hidden>CORRIENTE <span id="homeCurrentDir">—</span> <span id="homeCurrentSpeed">—</span>km/h ⌇ PRESIÓN <span id="homePressure">1013.2</span> hPa</div>
+                                <div class="microdata-line" hidden>VIENTO <span id="homeWindSpeed">12.4</span> km/h ○ HUMEDAD <span id="homeHumidity">78</span>%</div>
                                 <div class="microdata-line">〰️</div>
                                 <div class="microdata-line">© 2026</div>
                             </div>
@@ -113,43 +105,32 @@
                 </div>
             </section>
 
-            <section id="quienes" class="section">
-                <div class="content-block">
+            <section id="informacion" class="section">
+                <div id="ruido" class="content-block">
                     <div class="text-block">
-                        <h2 class="section-title">quienes somos</h2>
-                        <p><strong>vicky ismach</strong><br>Artista visual y curadora. Montevideo, Uruguay.</p>
-                        <p>Trabajo con fotografía, sonido y performance para explorar lugares y memorias. La Rambla Sur y el Río de la Plata vuelven una y otra vez en mi práctica.</p>
-                        <p>Coordino curadurías en el Centro de Fotografía de Montevideo, cofundé el colectivo de publicaciones fotográficas Polenta y formo parte del Photobook Club Montevideo.</p>
-                        <p>En el dúo toco el sintetizador y el shruti box, y trabajo con voz y grabaciones.</p>
+                        <h2 class="section-title">río de la plata</h2>
+                        <p>Somos un dúo de investigación y creación sonora de Montevideo, Uruguay. Compartimos el interés por la escucha y el sonido como formas de conocer, crear y relacionarnos con el mundo.</p>
+                        <p>Nuestro proyecto nace del tiempo que pasamos en la Rambla Sur, donde la ciudad se encuentra con el Río de la Plata. Desde allí comenzamos a investigar el agua como territorio sonoro, ecológico, cultural y afectivo.</p>
+                        <p>Nos interesa cómo los lugares nos constituyen, cómo los sonidos activan memorias y cómo nuestras formas de percibir un territorio transforman las relaciones que establecemos con él.</p>
+                        <p>El agua nos permite acercarnos a diferentes paisajes, temporalidades y formas de vida. Nos interesa tanto lo que sucede independientemente de nuestra presencia como las historias, experiencias e imaginarios que construimos en torno a ella.</p>
+                        <p>En tiempos de aceleración y sobreestimulación, encontramos en la escucha y la contemplación sonora otras maneras de estar presentes, de experimentar el tiempo y de prestar atención a aquello que suele pasar inadvertido.</p>
                     </div>
 
                     <div class="image-full">
-                        <img src="assets/fotos/vicky-ismach-800.webp" srcset="assets/fotos/vicky-ismach-800.webp 800w, assets/fotos/vicky-ismach-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Vicky Ismach" class="section-image">
-                        <div class="photo-caption">© Federico Pignatta</div>
-                    </div>
-
-                    <div class="text-block">
-                        <p><strong>federico pignatta</strong><br>Músico y diseñador gráfico. Vive en Montevideo, Uruguay.</p>
-                        <p>Hago música, diseño y construyo cosas. Me interesan las herramientas creativas, desde sintetizadores y secuenciadores hasta instrumentos que podemos construir nosotros mismos.</p>
-                        <p>Cocreé Holomate, un controlador MIDI portátil y una herramienta online para hacer música. Estoy terminando mi proyecto de grado en la Facultad de Artes, Universidad de la República.</p>
-                        <p>En Río de la Plata trabajo con Elektron, grabaciones de campo y cintas.</p>
-                    </div>
-
-                    <div class="image-full">
-                        <img src="assets/fotos/federico-pignatta-800.webp" srcset="assets/fotos/federico-pignatta-800.webp 800w, assets/fotos/federico-pignatta-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Federico Pignatta" class="section-image">
+                        <img src="assets/fotos/rio-1-800.webp" srcset="assets/fotos/rio-1-800.webp 800w, assets/fotos/rio-1-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Río de la Plata" class="section-image">
                         <div class="photo-caption">© Victoria Ismach</div>
                     </div>
                 </div>
-            </section>
 
-            <section id="hacemos" class="section">
-                <div class="content-block">
+                <div id="hacemos" class="content-block">
                     <div class="text-block">
-                        <h2 class="section-title">que hacemos</h2>
-                        <p>Volvemos a la costa con una grabadora y un hidrófono. Escuchamos sobre y bajo la superficie.</p>
-                        <p>Vicky toca el sintetizador y el shruti box, y trabaja con la voz. Fede crea drones con un Elektron. Los dos trabajamos con grabaciones de campo y loops de cinta.</p>
-                        <p>Las piezas siguen una partitura abierta, con lugar para improvisar. Repetimos y superponemos sonidos, cambiamos su velocidad y damos tiempo a que los pequeños cambios se vuelvan audibles.</p>
-                        <p>Una grabación se vuelve material de la próxima performance.</p>
+                        <h2 class="section-title">nuestra práctica</h2>
+                        <p>Realizamos grabaciones de campo, ejercicios de escucha y exploraciones sonoras. Trabajamos con grabadoras e hidrófonos que nos permiten escuchar sobre y bajo la superficie del agua, accediendo a sonidos que habitualmente quedan fuera de nuestra percepción.</p>
+                        <p>Estos registros conforman un archivo sonoro en permanente construcción, que nos interesa poner en relación con las historias de los lugares, sus archivos y las experiencias de quienes los habitan.</p>
+                        <p>En nuestras composiciones y performances confluyen grabaciones de campo, sintetizadores, drones, loops de cinta, instrumentos acústicos y voces.</p>
+                        <p>Trabajamos con partituras abiertas que dejan espacio para la improvisación. Repetimos, superponemos y transformamos los sonidos, dando tiempo a que los pequeños cambios se vuelvan audibles.</p>
+                        <p>Nos interesa generar experiencias de escucha inmersivas y colectivas, explorar las posibilidades espaciales del sonido y sus relaciones con la imagen, la materia y el cuerpo.</p>
+                        <p>Entendemos cada presentación como una instancia de la investigación, un espacio para compartirla y continuar desarrollándola.</p>
                     </div>
 
                     <div class="image-full">
@@ -162,20 +143,34 @@
                         <div class="photo-caption">© Victoria Ismach</div>
                     </div>
                 </div>
-            </section>
 
-            <section id="ruido" class="section">
-                <div class="content-block">
+                <div id="quienes" class="content-block">
                     <div class="text-block">
-                        <h2 class="section-title">que es ruido de la plata</h2>
-                        <p class="idea">escuchar el río</p>
-                        <p>Somos un dúo sonoro de Montevideo. Nuestro trabajo nace del tiempo que pasamos en la Rambla Sur, donde la ciudad se encuentra con el Río de la Plata.</p>
-                        <p>Escuchamos el agua y grabamos sus sonidos. En vivo, esas grabaciones se encuentran con instrumentos electrónicos, loops de cinta y nuestras voces.</p>
-                        <p>Nos interesa cómo un lugar permanece en nosotros, cómo los sonidos traen recuerdos y cómo esos recuerdos cambian cada vez que escuchamos.</p>
+                        <h2 class="section-title">quiénes somos</h2>
+                        <p>Nos conocimos hace más de diez años en la Facultad de Artes de la Universidad de la República, donde compartimos nuestros primeros proyectos creativos. Años después volvimos a encontrarnos a partir de intereses comunes en la experimentación sonora, la tecnología y la escucha.</p>
+                        <p>Río de la Plata surge de ese encuentro entre nuestras trayectorias, sensibilidades y formas de hacer.</p>
+                        <h2 class="section-title">vicky ismach</h2>
+                        <p>Artista visual y curadora. Montevideo, Uruguay.</p>
+                        <p>Mi investigación artística aborda las relaciones entre territorio, percepción y memoria a través de la fotografía, la pintura y la experimentación sonora. Me interesa explorar las diferentes formas en que conocemos y habitamos el mundo, así como los vínculos sensibles y afectivos que construimos con los lugares.</p>
+                        <p>Soy licenciada en Artes Plásticas y Visuales por la Universidad de la República y cursé estudios de Comunicación Social en la Universidad Católica del Uruguay. Trabajo en el Centro de Fotografía de Montevideo, cofundé el proyecto editorial Polenta y formo parte del Photobook Club Montevideo.</p>
+                        <p>En Río de la Plata trabajo con sintetizadores, shruti box y voz.</p>
                     </div>
 
                     <div class="image-full">
-                        <img src="assets/fotos/rio-1-800.webp" srcset="assets/fotos/rio-1-800.webp 800w, assets/fotos/rio-1-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Río de la Plata" class="section-image">
+                        <img src="assets/fotos/vicky-ismach-800.webp" srcset="assets/fotos/vicky-ismach-800.webp 800w, assets/fotos/vicky-ismach-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Vicky Ismach" class="section-image">
+                        <div class="photo-caption">© Federico Pignatta</div>
+                    </div>
+
+                    <div class="text-block">
+                        <h2 class="section-title">federico pignatta</h2>
+                        <p>Músico y diseñador gráfico. Montevideo, Uruguay.</p>
+                        <p>Mi práctica reúne la creación musical, el diseño y la experimentación tecnológica. Me interesa explorar las posibilidades creativas del sonido y desarrollar herramientas que propongan otras formas de hacer música. Trabajo con dispositivos analógicos y digitales, sintetizadores, secuenciadores y tecnologías que permiten experimentar con nuevos procesos de composición.</p>
+                        <p>Cocreé Holomate, un controlador MIDI portátil y una herramienta online para la creación musical. Actualmente estoy finalizando mi proyecto de grado en la Facultad de Artes de la Universidad de la República.</p>
+                        <p>En Río de la Plata trabajo con Elektron, creación de drones y manipulación de cintas.</p>
+                    </div>
+
+                    <div class="image-full">
+                        <img src="assets/fotos/federico-pignatta-800.webp" srcset="assets/fotos/federico-pignatta-800.webp 800w, assets/fotos/federico-pignatta-1400.webp 1400w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="535" loading="lazy" decoding="async" alt="Federico Pignatta" class="section-image">
                         <div class="photo-caption">© Victoria Ismach</div>
                     </div>
                 </div>
@@ -183,7 +178,7 @@
 
             <section id="performance" class="section">
                 <div class="content-block">
-                    <h2 class="section-title archive-label">Archivo</h2>
+                    <h2 class="section-title">archivo</h2>
 
                     <div class="image-full">
                         <img src="assets/fotos/afiche-ciclo-solar-800.webp" srcset="assets/fotos/afiche-ciclo-solar-800.webp 800w, assets/fotos/afiche-ciclo-solar-1400.webp 1155w" sizes="(min-width: 768px) 36vw, calc(100vw - 32px)" width="800" height="994" loading="lazy" decoding="async" alt="Afiche de Ciclo Solar en Palacete 1111" class="section-image">
@@ -365,11 +360,10 @@
     <div class="scroll-bar-fixed" id="scrollBarFixed">
         <div class="scroll-content-fixed">
             <span class="ticker-text">• ESCUCHAMOS EL RÍO • GRABACIONES DE CAMPO, DRONES, CINTA Y VOZ • RAMBLA SUR, MONTEVIDEO •</span>
-            <span class="ticker-data" aria-hidden="true"></span>
         </div>
         <button class="scroll-close-btn" onclick="closeScrollBar()">×</button>
     </div>
 
-    <script src="script.js?v=20261204e"></script>
+    <script src="script.js?v=20261204f"></script>
 </body>
 </html>

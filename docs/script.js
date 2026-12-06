@@ -626,19 +626,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 2000);
 });
 
-// Cinta de scroll: replica en una línea los microdatos de home (los actualiza el resto del script)
-function syncTickerData() {
-    const target = document.querySelector('.ticker-data');
-    if (!target) return;
-    const lines = [...document.querySelectorAll('.home-microdata .microdata-line')]
-        .map(line => line.textContent.replace(/\s+/g, ' ').trim())
-        .filter(Boolean);
-    const text = lines.join('  ');
-    if (target.textContent !== text) target.textContent = text;
-}
-setInterval(syncTickerData, 1000);
-document.addEventListener('DOMContentLoaded', syncTickerData);
-
 // Portada desktop limpia: pase de imágenes centrado, capa de información y capa de índice.
 // Un "conjunto" es lo que se ve en el centro: el río (portada) o una performance elegida en el índice.
 // Información muestra el texto del conjunto activo; el índice muestra todos los afiches de performance.
@@ -650,7 +637,6 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
     const info = document.getElementById('cleanInfo');
     const index = document.getElementById('cleanIndex');
     const contact = document.getElementById('cleanContact');
-    const data = home.querySelector('.clean-data');
     const pad = n => String(n).padStart(2, '0');
     const credit = img => {
         const cap = img.closest('.image-full') && img.closest('.image-full').querySelector('.photo-caption');
@@ -668,22 +654,10 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
         alt: 'Río de la Plata',
         credit: 'victoria ismach'
     });
-    // Texto de una sección; cada bloque (por ejemplo, cada persona) arranca con un corte (null)
-    const sectionText = id => {
-        const s = document.getElementById(id);
-        if (!s) return [];
-        return [...s.querySelectorAll('.text-block')].flatMap((t, i) => {
-            const ps = [...t.querySelectorAll('p:not(.idea)')].map(p => p.innerHTML.replace(/<strong>(.*?)<\/strong>/, '$1'));
-            return i > 0 ? [null, ...ps] : ps;
-        });
-    };
     const riverSet = {
         name: '',
         images: [...(homeImg ? [shot(homeImg)] : []), ...Array.from({ length: RIVER_SERIES }, (_, i) => seriesShot(i + 1))],
-        text: [...sectionText('ruido'), null, ...sectionText('hacemos')],
-        bios: sectionText('quienes'),
-        portraits: [...document.querySelectorAll('#quienes img')].map(im => ({ src: im.getAttribute('src'), srcset: im.getAttribute('srcset') || '', alt: im.alt })),
-        side: ['Montevideo, Uruguay', null, '<a href="mailto:hola@riodelaplata.info">hola@riodelaplata.info</a>', null, 'Para presentaciones, colaboraciones y exhibiciones.']
+        portraits: [...document.querySelectorAll('#quienes img')].map(im => ({ src: im.getAttribute('src'), srcset: im.getAttribute('srcset') || '', alt: im.alt }))
     };
 
     // Performances: cada bloque de texto con las imágenes que lo preceden
@@ -729,7 +703,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
         if (!isPiece) { lede.replaceChildren(); return; }
         const n = pieces.indexOf(current) + 1;
         // Mismo armado que información: texto en párrafos con sangría | ficha (nombre, lugar, fecha)
-        lede.replaceChildren(...columns(current, false));
+        lede.replaceChildren(...columns(current));
         caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
         fitLede();
     }
@@ -790,7 +764,7 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
         }
     }
 
-    function columns(set, withBios) {
+    function columns(set) {
         const p = (html, cls) => { const n = document.createElement('p'); if (cls) n.className = cls; n.innerHTML = html; return n; };
         const col = (list, cls, breakCls) => {
             const box = document.createElement('div');
@@ -799,26 +773,35 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
             list.forEach(t => { if (t === null) { brk = true; return; } box.append(p(t, brk ? breakCls : '')); brk = false; });
             return box;
         };
-        // Columnas: texto del dúo | una columna por bio (vicky, federico) | ficha
-        const cols = [col(set.text, 'info-text', 'info-break')];
-        if (withBios && set.bios) {
-            set.bios.reduce((groups, t) => { if (t === null) groups.push([]); else groups[groups.length - 1].push(t); return groups; }, [[]])
-                .filter(g => g.length).forEach(g => cols.push(col(g, 'info-text', 'info-break')));
-        }
-        cols.push(col(set.side, 'info-side', 'info-gap'));
-        return cols;
+        return [col(set.text, 'info-text', 'info-break'), col(set.side, 'info-side', 'info-gap')];
     }
 
     let portraitTimer;
     function fillInfo() {
-        info.classList.toggle('has-bios', !!current.bios);
-        info.replaceChildren(...columns(current, true));
+        const about = current === riverSet;
+        info.classList.toggle('has-bios', about);
+        if (!about) {
+            info.replaceChildren(...columns(current));
+            return;
+        }
+
+        const sections = ['ruido', 'hacemos', 'quienes'].map(id => {
+            const column = document.createElement('div');
+            column.className = 'info-text';
+            document.getElementById(id).querySelectorAll('.text-block > h2, .text-block > p').forEach(node => {
+                const copy = node.cloneNode(true);
+                if (copy.tagName === 'H2') copy.className = 'info-heading';
+                column.append(copy);
+            });
+            return column;
+        });
+        info.replaceChildren(...sections);
         const portraits = current.portraits;
-        if (!portraits || !portraits.length) return;
+        if (!portraits.length) return;
 
         const image = document.createElement('img');
         image.className = 'info-portrait';
-        image.sizes = '26vw';
+        image.sizes = '(max-width: 1199px) 44vw, 26vw';
         let next = 0;
         function showPortrait() {
             const portrait = portraits[next];
@@ -891,19 +874,5 @@ document.addEventListener('DOMContentLoaded', syncTickerData);
         if (e.key === 'ArrowLeft') show(pos - 1);
     });
 
-    // Datos del río en vivo, en una línea y en minúscula, sin jerarquía propia
-    function syncData() {
-        const lines = [...home.querySelectorAll('.home-microdata .microdata-line')]
-            .map(l => l.textContent.replace(/\s+/g, ' ').trim())
-            .filter(t => t && !/^[〰©]/.test(t));
-        data.textContent = lines.join('   ').toLowerCase();
-        // En contacto, los mismos datos del río en vivo, una línea por dato
-        const cd = document.querySelector('#cleanContact .contact-data');
-        if (cd) cd.innerHTML = lines.join(' ').toLowerCase()
-            .split(/\s+(?=agua|corriente|viento|[≈⌇○])/)
-            .map(x => `<p>${x}</p>`).join('');
-    }
-    setInterval(syncData, 1000);
-    syncData();
     show(randomRiver());
 })();

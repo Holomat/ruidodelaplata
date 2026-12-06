@@ -162,11 +162,6 @@ body {
     height: 20px;
 }
 
-.sidebar-item.archive-label,
-.section-title.archive-label {
-    text-transform: none;
-}
-
 .sidebar-item.visible {
     opacity: 1;
 }
@@ -2322,14 +2317,20 @@ body {
         align-content: start;
     }
 
-    /* Portada: texto del dúo | bios | ficha */
-    /* Contacto: texto | mail e instagram | datos del río en vivo */
-    .clean-contact {
-        grid-template-columns: 26em 16em 18em;
+    .clean-info.has-bios {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-right: calc(26vw + 2 * var(--clean-pad));
+        scrollbar-width: none;
     }
 
-    .clean-info.has-bios {
-        grid-template-columns: repeat(3, minmax(0, 26em)) 16em;
+    .clean-info .info-heading {
+        margin: 1.5em 0 .5em;
+        font: inherit;
+        color: #696969;
+    }
+
+    .clean-info .info-heading:first-child {
+        margin-top: 0;
     }
 
     .clean-info .info-portrait {
@@ -2342,6 +2343,23 @@ body {
         max-width: 26vw;
         max-height: 32vh;
         filter: grayscale(1);
+    }
+
+    @media (max-width: 1199px) {
+        .clean-info.has-bios {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 1.5em;
+            padding-right: calc(44vw + 3 * var(--clean-pad));
+        }
+
+        .clean-info .info-portrait {
+            width: 44vw;
+            max-width: none;
+            height: auto;
+            max-height: 65vh;
+            object-fit: contain;
+            object-position: bottom right;
+        }
     }
 
     .clean-info p,
