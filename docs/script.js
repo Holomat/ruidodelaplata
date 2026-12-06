@@ -657,7 +657,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const riverSet = {
         name: '',
         images: [...(homeImg ? [shot(homeImg)] : []), ...Array.from({ length: RIVER_SERIES }, (_, i) => seriesShot(i + 1))],
-        portraits: [...document.querySelectorAll('#quienes img')].map(im => ({ src: im.getAttribute('src'), srcset: im.getAttribute('srcset') || '', alt: im.alt }))
+        portraits: [...document.querySelectorAll('#quienes img')]
     };
 
     // Performances: cada bloque de texto con las imágenes que lo preceden
@@ -776,7 +776,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return [col(set.text, 'info-text', 'info-break'), col(set.side, 'info-side', 'info-gap')];
     }
 
-    let portraitTimer;
     function fillInfo() {
         const about = current === riverSet;
         info.classList.toggle('has-bios', about);
@@ -796,23 +795,13 @@ document.addEventListener('DOMContentLoaded', function() {
             return column;
         });
         info.replaceChildren(...sections);
-        const portraits = current.portraits;
-        if (!portraits.length) return;
-
-        const image = document.createElement('img');
-        image.className = 'info-portrait';
-        image.sizes = '(max-width: 1199px) 44vw, 26vw';
-        let next = 0;
-        function showPortrait() {
-            const portrait = portraits[next];
-            image.srcset = portrait.srcset;
-            image.src = portrait.src;
-            image.alt = portrait.alt;
-            next = (next + 1) % portraits.length;
-        }
-        showPortrait();
-        info.append(image);
-        if (portraits.length > 1) portraitTimer = setInterval(showPortrait, 6000);
+        current.portraits.forEach(portrait => {
+            const image = portrait.cloneNode(false);
+            image.className = 'info-portrait';
+            image.sizes = '(max-width: 1199px) 44vw, 25vw';
+            image.loading = 'eager';
+            info.append(image);
+        });
     }
 
     function fillIndex() {
@@ -833,7 +822,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function open(layer) {
-        clearInterval(portraitTimer);
         document.body.classList.remove('info-open', 'index-open', 'contact-open');
         if (layer === 'info') fillInfo();
         if (layer === 'index') fillIndex();
@@ -844,7 +832,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function close(keepPhoto) {
-        clearInterval(portraitTimer);
         const wasOpen = document.body.classList.contains('layer-open');
         document.body.classList.remove('info-open', 'index-open', 'contact-open', 'layer-open');
         info.setAttribute('aria-hidden', 'true');

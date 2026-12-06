@@ -2353,9 +2353,14 @@ body {
 
         .clean-info .info-portrait {
             position: static;
-            grid-column: 4;
+            grid-area: 2 / 3;
             place-self: end;
+            height: auto;
             max-width: 100%;
+        }
+
+        .clean-info .info-portrait + .info-portrait {
+            grid-column: 4;
         }
     }
 
@@ -2373,6 +2378,19 @@ body {
             max-height: 65vh;
             object-fit: contain;
             object-position: bottom right;
+        }
+
+        .clean-info .info-portrait:not(:only-of-type) {
+            animation: alternate-portrait 12s step-end infinite;
+        }
+
+        .clean-info .info-portrait + .info-portrait {
+            animation-delay: -6s;
+        }
+
+        @keyframes alternate-portrait {
+            0%, 100% { visibility: inherit; }
+            50% { visibility: hidden; }
         }
     }
 
