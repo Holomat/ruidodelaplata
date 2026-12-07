@@ -721,14 +721,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // y debajo, centrado, el triángulo de play que pasa a cuadrado mientras suena
     let activeAudio = null;
     const hms = s => [s / 3600, (s % 3600) / 60, s % 60].map(n => pad(Math.floor(n))).join(':');
-    const PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5v13l11-6.5z"/></svg>';
-    const STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10"/></svg>';
+    // dibujos sin margen interno: el borde inferior del signo es la línea de base
+    const PLAY = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z"/></svg>';
+    const STOP = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14"/></svg>';
     function audioPlayer(src) {
         const box = document.createElement('div');
         box.className = 'audio-player';
-        box.innerHTML = `<p class="ap-time">00:00:00</p>
-            <div class="ap-line" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>
-            <button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button>`;
+        // play/stop y tiempo en la misma línea de base; debajo, la línea de tiempo
+        box.innerHTML = `<div class="ap-row"><button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button><p class="ap-time">00:00:00</p></div>
+            <div class="ap-line" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>`;
         const audio = new Audio();
         audio.preload = 'metadata';
         audio.src = src;

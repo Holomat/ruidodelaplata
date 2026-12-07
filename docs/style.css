@@ -2658,8 +2658,15 @@ body {
     text-indent: 0;
 }
 
+.audio-player .ap-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.35em;
+}
+
 .audio-player .ap-time {
-    margin: 0 0 0.35em;
+    margin: 0;
     text-align: right;
     text-indent: 0 !important;
     color: var(--clean-gray);
@@ -2698,19 +2705,21 @@ body {
 }
 
 .audio-player .ap-toggle {
-    display: block;
-    margin: 1.1em auto 0;
-    padding: 0.3em;
+    margin: 0;
+    padding: 0;
     background: none;
     border: 0;
     color: var(--color-black);
     cursor: pointer;
-    line-height: 0;
+    font: inherit;
 }
 
+/* el signo apoya en la línea de base del tiempo y mide lo mismo que sus cifras */
 .audio-player .ap-toggle svg {
-    width: 1.7em;
-    height: 1.7em;
+    display: inline-block;
+    height: 0.73em;
+    width: auto;
+    vertical-align: baseline;
     fill: currentColor;
 }
 
