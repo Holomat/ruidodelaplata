@@ -710,7 +710,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Mismo armado que información: párrafos sin sangría | ficha (nombre, lugar, fecha)
         if (activeAudio) activeAudio.pause();
         lede.replaceChildren(...columns(current));
-        if (current.audio) lede.querySelector('.info-text').append(audioPlayer(current.audio));
+        // el reproductor va en la columna de la derecha, debajo de la ficha
+        if (current.audio) lede.querySelector('.info-side').append(audioPlayer(current.audio));
         caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
         fitLede();
         typesetInfo();
