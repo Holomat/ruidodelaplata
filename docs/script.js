@@ -707,12 +707,14 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.classList.toggle('piece-view', isPiece);
         if (!isPiece) { lede.replaceChildren(); return; }
         const n = pieces.indexOf(current) + 1;
-        // Mismo armado que información: texto en párrafos con sangría | ficha (nombre, lugar, fecha)
+        // Mismo armado que información: párrafos sin sangría | ficha (nombre, lugar, fecha)
         if (activeAudio) activeAudio.pause();
         lede.replaceChildren(...columns(current));
         if (current.audio) lede.querySelector('.info-text').append(audioPlayer(current.audio));
         caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
         fitLede();
+        typesetInfo();
+        if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
 
     // Un texto largo no crece hacia abajo: se reparte en más columnas de 26em hacia la derecha,
@@ -908,6 +910,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const measureCtx = document.createElement('canvas').getContext('2d');
 
     function typeset(p) {
+        // solo texto corrido: párrafos con enlaces o marcas quedan al navegador
+        if (!p.dataset.src && p.querySelector('*')) return;
         if (!p.dataset.src) p.dataset.src = p.textContent;
         const src = p.dataset.src;
         const cs = getComputedStyle(p);
@@ -1001,14 +1005,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function typesetInfo() {
-        if (!info.classList.contains('has-bios')) return;
-        info.querySelectorAll('.info-text p').forEach(typeset);
+        if (info.classList.contains('has-bios')) info.querySelectorAll('.info-text p').forEach(typeset);
+        if (document.body.classList.contains('piece-view')) {
+            lede.querySelectorAll('.info-text > p').forEach(typeset);
+            home.style.setProperty('--lede-h', lede.offsetHeight + 'px');
+        }
     }
 
     let typesetTimer;
     window.addEventListener('resize', () => {
         clearTimeout(typesetTimer);
-        typesetTimer = setTimeout(typesetInfo, 120);
+        typesetTimer = setTimeout(() => { fitLede(); typesetInfo(); }, 120);
     });
 
     function fillInfo() {

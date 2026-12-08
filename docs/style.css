@@ -2119,6 +2119,14 @@ body {
    La jerarquía la dan el gris y la posición, nunca el tamaño ni el peso */
 :root {
     --clean-size: clamp(13px, 0.95vw, 16px);
+    /* Un solo estilo de letra para todo el sitio, sin jerarquías:
+       la estructura la da el espacio (una línea entre bloques, media entre párrafos) */
+    --clean-weight: 500;
+    --clean-lh: 1.05;
+    --clean-track: -0.01em;
+    --clean-line: 1.05em;
+    --clean-half: 0.525em;
+    /* el gris queda solo para el estado de la navegación */
     --clean-gray: #9b9b9b;
     --clean-bg: #ffffff;
     --clean-pad: 16px;
@@ -2156,9 +2164,9 @@ body {
     .clean-layer {
         font-family: var(--primary-font);
         font-size: var(--clean-size);
-        font-weight: 400;
-        line-height: 1.3;
-        letter-spacing: 0;
+        font-weight: var(--clean-weight);
+        line-height: var(--clean-lh);
+        letter-spacing: var(--clean-track);
         color: var(--color-black);
     }
 
@@ -2275,7 +2283,7 @@ body {
     }
 
     .clean-data {
-        color: var(--clean-gray);
+        color: var(--color-black);
     }
 
     /* Con una capa abierta, el pie se retira para no competir con el texto */
@@ -2326,15 +2334,13 @@ body {
         column-gap: var(--info-gap);
         padding-left: var(--info-gap);
         padding-right: var(--info-gap);
-        font-weight: 500;
-        line-height: 1.05;
-        letter-spacing: -0.01em;
         scrollbar-width: none;
     }
 
     /* Sin huérfanas ni viudas: pretty evita palabras solas en la última línea,
        orphans/widows cubren cortes de columna o impresión */
-    .clean-info.has-bios p {
+    .clean-layer p,
+    .clean-lede p {
         letter-spacing: inherit;
         text-wrap: pretty;
         orphans: 2;
@@ -2347,26 +2353,24 @@ body {
     }
 
     /* Bloques apilados en una columna: dos líneas de aire */
-    .clean-info.has-bios .info-heading:not(:first-child) {
-        margin-top: 2.1em;
+    .clean-info .info-heading:not(:first-child) {
+        margin-top: calc(2 * var(--clean-line));
     }
 
     /* Párrafos sin sangría, separados por media línea */
-    .clean-info.has-bios .info-text p + p {
+    .clean-info .info-text p + p,
+    .clean-contact .info-text p + p,
+    .clean-lede .info-text p + p,
+    .clean-lede .info-side p + p,
+    .clean-contact .info-side p + p {
         text-indent: 0;
-        margin-top: 0.525em;
-    }
-
-    .clean-info .info-heading {
-        margin: 1.5em 0 .5em;
-        font: inherit;
-        color: #696969;
+        margin-top: var(--clean-half);
     }
 
     /* Título igual al texto: sin jerarquía, solo una línea entera de aire debajo
        (los párrafos se separan por media línea) */
-    .clean-info.has-bios .info-heading {
-        margin: 0 0 1.05em;
+    .clean-info .info-heading {
+        margin: 0 0 var(--clean-line);
         font: inherit;
         letter-spacing: inherit;
         color: var(--color-black);
@@ -2445,26 +2449,27 @@ body {
     .clean-contact p,
     .clean-lede p {
         margin: 0;
-        letter-spacing: normal;
-    }
-
-    .clean-info .info-text p + p,
-    .clean-contact .info-text p + p,
-    .clean-lede .info-text p + p {
-        text-indent: 2em;
     }
 
     .clean-info .info-text p.info-break,
     .clean-contact .info-text p.info-break,
     .clean-lede .info-text p.info-break {
-        margin-top: 1.3em;
+        margin-top: var(--clean-line);
         text-indent: 0;
     }
 
     .clean-info .info-side p + p.info-gap,
     .clean-contact .info-side p + p.info-gap,
     .clean-lede .info-side p + p.info-gap {
-        margin-top: 1.3em;
+        margin-top: var(--clean-line);
+    }
+
+    /* sin jerarquía de peso: los destacados del texto van como el resto */
+    .clean-layer strong,
+    .clean-layer b,
+    .clean-lede strong,
+    .clean-lede b {
+        font-weight: inherit;
     }
 
     .clean-info a,
@@ -2566,13 +2571,13 @@ body {
         display: flex;
         align-self: stretch;
         justify-content: flex-end;
-        min-height: 1.3em;
+        min-height: var(--clean-line);
         font-family: var(--primary-font);
         font-size: var(--clean-size);
-        font-weight: 400;
-        letter-spacing: 0;
+        font-weight: var(--clean-weight);
+        letter-spacing: var(--clean-track);
         text-transform: none;
-        line-height: 1.3;
+        line-height: var(--clean-lh);
         text-align: right;
         margin: 0;
         color: var(--color-black);
@@ -2599,8 +2604,9 @@ body {
         padding: 10px var(--clean-pad);
         font-family: var(--primary-font);
         font-size: var(--clean-size);
-        font-weight: 400;
-        line-height: 1.3;
+        font-weight: var(--clean-weight);
+        line-height: var(--clean-lh);
+        letter-spacing: var(--clean-track);
         color: var(--color-black);
     }
 
@@ -2624,9 +2630,9 @@ body {
 
     /* El menú queda siempre abajo; número, nombre y datos suben una línea */
     body.piece-view .clean-foot {
-        bottom: calc(10px + 1.3em + 0.9em);
+        bottom: calc(10px + var(--clean-line) + 0.9em);
         font-size: var(--clean-size);
-        line-height: 1.3;
+        line-height: var(--clean-lh);
     }
 
     body.piece-view.layer-open .clean-lede {
@@ -2655,21 +2661,17 @@ body {
         justify-content: center;
         font-family: var(--primary-font);
         font-size: var(--clean-size);
-        font-weight: 400;
-        letter-spacing: 0;
+        font-weight: var(--clean-weight);
+        letter-spacing: var(--clean-track);
         text-transform: none;
-        line-height: 1.3;
+        line-height: var(--clean-lh);
         margin: 0;
         color: var(--color-black);
     }
 
+    /* sin jerarquía de color en el contenido: fechas y créditos en negro */
     .clean-muted {
-        color: var(--clean-gray);
-    }
-
-    /* crédito de foto: 20% más claro que el gris secundario */
-    #home .photo-caption .clean-muted {
-        color: #afafaf;
+        color: inherit;
     }
 }
 
@@ -2693,14 +2695,14 @@ body {
     max-width: 46em;
 }
 
+/* mismo tamaño que todo: el bloque se separa solo por una línea de aire */
 .clean-contact .contact-links {
-    margin-top: 1.3em;
-    font-size: calc(var(--clean-size) + 10px);
+    margin-top: var(--clean-line);
 }
 
 /* cifras de ancho fijo: "montevideo" no se mueve con el segundero */
 .clean-contact .contact-data {
-    margin-top: 1.3em;
+    margin-top: var(--clean-line);
     font-variant-numeric: tabular-nums;
 }
 
@@ -2729,7 +2731,7 @@ body {
 
 /* Reproductor de audio: del ancho de la columna, a continuación del último párrafo */
 .audio-player {
-    margin-top: 1.6em;
+    margin-top: var(--clean-line);
     break-inside: avoid;
     text-indent: 0;
 }
@@ -2745,7 +2747,7 @@ body {
     margin: 0;
     text-align: right;
     text-indent: 0 !important;
-    color: var(--clean-gray);
+    color: var(--color-black);
     font-variant-numeric: tabular-nums;
 }
 
@@ -2807,8 +2809,8 @@ body.is-home {
 }
 
 body.is-home {
-    font-weight: 400;
-    letter-spacing: normal;
+    font-weight: var(--clean-weight);
+    letter-spacing: var(--clean-track);
 }
 
 /* MÓVIL Y TABLET CHICA (hasta 767px): misma navegación al pie, la foto a todo el ancho,
@@ -2874,7 +2876,7 @@ body.is-home {
     .clean-info,
     .clean-contact {
         grid-template-columns: minmax(0, 1fr);
-        row-gap: 1.6em;
+        row-gap: calc(2 * var(--clean-line));
         padding-right: var(--clean-pad);
     }
 
@@ -2945,13 +2947,12 @@ body.is-home {
         position: static;
         order: 2;
         grid-template-columns: minmax(0, 1fr) !important;
-        row-gap: 1.2em;
-        padding: 1.4em var(--clean-pad) 0;
+        row-gap: var(--clean-line);
+        padding: var(--clean-line) var(--clean-pad) 0;
     }
 
     body.piece-view .clean-lede .info-side {
         order: -1;
-        color: var(--clean-gray);
     }
 
     body.piece-view .clean-lede .info-text {
