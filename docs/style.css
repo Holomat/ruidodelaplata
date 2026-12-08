@@ -2498,7 +2498,9 @@ body {
     /* entrada de archivo: único texto en tamaño grande, como la referencia */
     .clean-index .index-intro {
         margin: 0;
-        font-size: calc(var(--clean-size) + 10px);
+        /* media pantalla de ancho */
+        max-width: calc(50vw - var(--clean-pad));
+        font-size: calc(var(--clean-size) + 6px);
         line-height: 1.2;
     }
 
@@ -2936,7 +2938,8 @@ body.is-home {
     }
 
     .clean-index .index-intro {
-        font-size: calc(var(--clean-size) + 6px);
+        max-width: none;
+        font-size: calc(var(--clean-size) + 4px);
     }
 
     .clean-index .index-grid {
