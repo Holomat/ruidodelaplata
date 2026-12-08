@@ -2209,6 +2209,12 @@ body {
 
     /* (cerrar) siempre arriba a la derecha, esté donde esté la navegación.
        En una performance también: vuelve a archivo */
+    /* En una performance el texto (columnas fijas, z-index 30) pasaba por encima del botón
+       y se comía el clic: la barra va un nivel arriba */
+    body.piece-view .clean-head {
+        z-index: 35;
+    }
+
     body.layer-open .clean-close,
     body.piece-view .clean-close {
         display: inline;

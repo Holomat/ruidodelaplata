@@ -705,6 +705,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function setView() {
         const isPiece = current !== riverSet;
         document.body.classList.toggle('piece-view', isPiece);
+        // en una performance el botón vuelve a archivo: dice (atrás); en las capas, (cerrar)
+        const closeBtn = head.querySelector('.clean-close');
+        if (closeBtn) closeBtn.textContent = isPiece ? '(atrás)' : '(cerrar)';
         // al cambiar de vista el audio de la pieza anterior se detiene
         if (activeAudio) activeAudio.pause();
         if (!isPiece) { lede.replaceChildren(); return; }
