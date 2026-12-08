@@ -1151,5 +1151,37 @@ document.addEventListener('DOMContentLoaded', function() {
     head.addEventListener('click', () => setTimeout(checkInfoEnd, 0));
     setInterval(renderRiverData, 1000);
 
+    // Mail: un clic lo copia, no abre el programa de correo. Mientras dice "copiado"
+    // el enlace conserva su ancho, así la línea "mail | instagram" no se mueve
+    function copyFallback(text) {
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.setAttribute('readonly', '');
+        t.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(t);
+        t.select();
+        try { document.execCommand('copy'); } catch (e) {} finally { t.remove(); }
+    }
+    function copyText(text) {
+        // si el portapapeles moderno no está o lo bloquean, se copia a la antigua
+        if (!navigator.clipboard || !window.isSecureContext) { copyFallback(text); return Promise.resolve(); }
+        return navigator.clipboard.writeText(text).catch(() => copyFallback(text));
+    }
+    document.querySelectorAll('.clean-layer a[href^="mailto:"]').forEach(a => {
+        const label = a.textContent;
+        let timer;
+        a.title = 'Copiar dirección';
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            copyText(a.href.replace(/^mailto:/, '').split('?')[0]).then(() => {
+                a.style.display = 'inline-block';
+                a.style.minWidth = a.offsetWidth + 'px';
+                a.textContent = 'copiado';
+                clearTimeout(timer);
+                timer = setTimeout(() => { a.textContent = label; a.style.minWidth = ''; a.style.display = ''; }, 1600);
+            });
+        });
+    });
+
     show(randomRiver());
 })();
