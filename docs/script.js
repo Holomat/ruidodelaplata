@@ -717,8 +717,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
 
-    // Un texto largo no crece hacia abajo: se reparte en más columnas de 26em hacia la derecha,
-    // así el afiche conserva su lugar en el centro de la pantalla
     // Reproductor: línea de tiempo arriba (con el cabezal rojo y el tiempo transcurrido)
     // y debajo, centrado, el triángulo de play que pasa a cuadrado mientras suena
     let activeAudio = null;
@@ -776,26 +774,11 @@ document.addEventListener('DOMContentLoaded', function() {
         return box;
     }
 
+    // La grilla de tres columnas la da el CSS; acá solo se mide la altura del texto
+    // para dejar el afiche centrado debajo
     function fitLede() {
-        const text = lede.querySelector('.info-text');
-        if (!text) return;
-        lede.style.gridTemplateColumns = '';
-        text.style.columns = '';
-        const em = parseFloat(getComputedStyle(lede).fontSize);
-        const maxH = innerHeight * 0.24;
-        // el reproductor no cuenta para decidir columnas: va a continuación del último párrafo
-        const player = text.querySelector('.audio-player');
-        if (player) player.remove();
-        const h = text.offsetHeight;
-        if (player) text.append(player);
-        if (h > maxH) {
-            const room = Math.floor((lede.clientWidth / em - 3.2 - 16 - 1.6 + 1.6) / (26 + 1.6));
-            const n = Math.max(1, Math.min(Math.ceil(h / maxH), room));
-            lede.style.gridTemplateColumns = `${n * 26 + (n - 1) * 1.6}em 16em`;
-            text.style.columns = String(n);
-            text.style.columnGap = '1.6em';
-        }
         home.style.setProperty('--lede-h', lede.offsetHeight + 'px');
+        document.body.classList.toggle('tall-lede', lede.offsetHeight > innerHeight * 0.3);
     }
 
     // Foto al azar de la serie del río, distinta de la que se vio la última vez
@@ -998,7 +981,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Control: si el navegador rearmó alguna línea, volver al texto corrido
         const lh = parseFloat(cs.lineHeight);
-        if (lh && Math.round(p.getBoundingClientRect().height / lh) !== lines.length) {
+        // (un párrafo partido entre dos columnas suma la altura de sus fragmentos)
+        const h = [...p.getClientRects()].reduce((t, r) => t + r.height, 0);
+        if (lh && Math.round(h / lh) !== lines.length) {
             p.textContent = src;
             bindLastWords(p);
         }
@@ -1008,7 +993,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (info.classList.contains('has-bios')) info.querySelectorAll('.info-text p').forEach(typeset);
         if (document.body.classList.contains('piece-view')) {
             lede.querySelectorAll('.info-text > p').forEach(typeset);
-            home.style.setProperty('--lede-h', lede.offsetHeight + 'px');
+            fitLede();
         }
     }
 

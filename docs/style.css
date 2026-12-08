@@ -2118,7 +2118,7 @@ body {
    foto (pase de imágenes), información (texto sobre la foto velada) e índice (afiches de performance).
    La jerarquía la dan el gris y la posición, nunca el tamaño ni el peso */
 :root {
-    --clean-size: clamp(13px, 0.95vw, 16px);
+    --clean-size: clamp(14px, 1.05vw, 22px);
     /* Un solo estilo de letra para todo el sitio, sin jerarquías:
        la estructura la da el espacio (una línea entre bloques, media entre párrafos) */
     --clean-weight: 500;
@@ -2126,6 +2126,8 @@ body {
     --clean-track: -0.01em;
     --clean-line: 1.05em;
     --clean-half: 0.525em;
+    /* grilla de tres columnas iguales: gap y margen lateral finos */
+    --info-gap: 0.45vw;
     /* el gris queda solo para el estado de la navegación */
     --clean-gray: #9b9b9b;
     --clean-bg: #ffffff;
@@ -2326,14 +2328,28 @@ body {
         align-content: start;
     }
 
+    /* Archivo (texto de cada obra, en la portada y en información): misma grilla de tres
+       columnas que información. El texto corre en las columnas 1 y 2, la ficha en la 3 */
+    @media (min-width: 768px) {
+        .clean-info:not(.has-bios),
+        body.piece-view .clean-lede {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            column-gap: var(--info-gap);
+        }
+
+        .clean-info:not(.has-bios) .info-text,
+        body.piece-view .clean-lede .info-text {
+            grid-column: span 2;
+            columns: 2;
+            column-gap: var(--info-gap);
+        }
+    }
+
     /* Información (río + bios): tres columnas iguales, gap fino,
        río | práctica | bios apiladas. Sans medium compacto, tracking negativo */
     .clean-info.has-bios {
-        --info-gap: 0.45vw;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         column-gap: var(--info-gap);
-        padding-left: var(--info-gap);
-        padding-right: var(--info-gap);
         scrollbar-width: none;
     }
 
@@ -2362,6 +2378,7 @@ body {
     .clean-contact .info-text p + p,
     .clean-lede .info-text p + p,
     .clean-lede .info-side p + p,
+    .clean-info .info-side p + p,
     .clean-contact .info-side p + p {
         text-indent: 0;
         margin-top: var(--clean-half);
@@ -2642,6 +2659,13 @@ body {
     body.piece-view #home .content-block {
         /* margen igual arriba y abajo: el afiche queda en el centro exacto de la pantalla */
         padding: max(calc(var(--lede-h, 60px) + 3vh), 12vh) var(--clean-pad);
+    }
+
+    /* Texto alto (pantallas medianas): el afiche deja de centrarse y usa el alto disponible */
+    @media (min-width: 768px) {
+        body.piece-view.tall-lede #home .content-block {
+            padding-bottom: 60px;
+        }
     }
 
     body.piece-view #home .image-full {
