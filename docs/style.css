@@ -2491,17 +2491,16 @@ body {
     .clean-index {
         display: flex;
         flex-direction: column;
-        padding-top: 2.6em;
+        /* misma altura que (cerrar): la primera línea comparte su línea de base */
+        padding-top: 10px;
         padding-bottom: 2.6em;
     }
 
-    /* entrada de archivo: único texto en tamaño grande, como la referencia */
+    /* Entrada de archivo: mismo texto que el resto del sitio, en la línea de (cerrar),
+       ocupando 2 de las 3 columnas de la grilla */
     .clean-index .index-intro {
         margin: 0;
-        /* media pantalla de ancho */
-        max-width: calc(50vw - var(--clean-pad));
-        font-size: calc(var(--clean-size) + 6px);
-        line-height: 1.2;
+        max-width: calc((100% - 2 * var(--info-gap)) * 2 / 3 + var(--info-gap));
     }
 
 
@@ -2939,7 +2938,6 @@ body.is-home {
 
     .clean-index .index-intro {
         max-width: none;
-        font-size: calc(var(--clean-size) + 4px);
     }
 
     .clean-index .index-grid {
