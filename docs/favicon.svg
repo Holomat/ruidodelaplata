@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- globo: círculo celeste, meridiano, ecuador y dos paralelos en negro -->
+  <circle cx="16" cy="16" r="14.5" fill="#8cc8ee" stroke="#111" stroke-width="1.8"/>
+  <g fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round">
+    <ellipse cx="16" cy="16" rx="6" ry="14.5"/>
+    <path d="M1.5 16h29"/>
+    <path d="M4.5 8.5q11.5 4 23 0M4.5 23.5q11.5-4 23 0"/>
+  </g>
+</svg>
