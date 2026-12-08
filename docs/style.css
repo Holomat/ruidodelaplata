@@ -2487,13 +2487,21 @@ body {
 
     /* Índice: afiches en fila, mismo ancho, alineados arriba, número y nombre debajo */
     /* Afiches centrados en la pantalla, en ambos ejes */
+    /* Arriba, el párrafo de entrada a lo ancho; el mosaico centrado en el espacio que queda */
     .clean-index {
         display: flex;
-        align-items: center;
-        justify-content: center;
+        flex-direction: column;
         padding-top: 2.6em;
         padding-bottom: 2.6em;
     }
+
+    /* entrada de archivo: único texto en tamaño grande, como la referencia */
+    .clean-index .index-intro {
+        margin: 0;
+        font-size: calc(var(--clean-size) + 10px);
+        line-height: 1.2;
+    }
+
 
     .clean-index .index-grid {
         display: grid;
@@ -2501,7 +2509,9 @@ body {
         justify-content: center;
         width: 100%;
         max-height: 100%;
-        margin: 0;
+        /* centrado vertical en el espacio que deja el párrafo de entrada */
+        margin: auto 0;
+        padding-top: 2.6em;
         gap: 2.2em 0.9em;
         align-items: start;
     }
@@ -2920,9 +2930,13 @@ body.is-home {
         margin-top: var(--clean-line);
     }
 
-    /* Archivo: afiches en dos columnas */
+    /* Archivo: párrafo de entrada y debajo afiches en dos columnas */
     .clean-index {
         display: block;
+    }
+
+    .clean-index .index-intro {
+        font-size: calc(var(--clean-size) + 6px);
     }
 
     .clean-index .index-grid {

@@ -1057,7 +1057,8 @@ document.addEventListener('DOMContentLoaded', function() {
             b.addEventListener('click', () => { current = pc; close(true); show(0); });
             grid.append(b);
         });
-        index.replaceChildren(grid);
+        const intro = document.getElementById('archivoIntro');
+        index.replaceChildren(...(intro ? [intro.content.cloneNode(true)] : []), grid);
     }
 
     // Flujos: portada → información | archivo | contacto; archivo → performance.
