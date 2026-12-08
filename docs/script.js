@@ -1013,7 +1013,12 @@ document.addEventListener('DOMContentLoaded', function() {
             column.className = 'info-text';
             block.querySelectorAll(':scope > h2, :scope > p').forEach(node => {
                 const copy = node.cloneNode(true);
-                if (copy.tagName === 'H2') copy.className = 'info-heading';
+                // títulos (secciones y nombres de las bios) como rótulo chico: el renglón mide como
+                // el texto y la letra chica se apoya en su línea de base
+                if (copy.tagName === 'H2') {
+                    copy.className = 'info-heading clean-label';
+                    copy.innerHTML = `<span>${copy.innerHTML}</span>`;
+                }
                 else bindLastWords(copy);
                 column.append(copy);
             });
@@ -1023,12 +1028,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const flow = document.createElement('div');
         flow.className = 'info-text info-flow';
         sections.slice(0, 2).forEach(sec => flow.append(...sec.childNodes));
-        // títulos de sección como rótulo chico: el renglón mide como el texto y la letra chica
-        // se apoya en su línea de base (la misma que (cerrar))
-        flow.querySelectorAll('.info-heading').forEach(h => {
-            h.classList.add('clean-label');
-            h.innerHTML = `<span>${h.innerHTML}</span>`;
-        });
         // el primer título va fuera de las columnas, en su propia línea arriba:
         // así las tres columnas arrancan en la misma línea
         const lead = flow.querySelector('.info-heading');
@@ -1123,24 +1122,34 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.key === 'ArrowLeft') show(pos - 1);
     });
 
-    // Contacto: datos del río en vivo, un dato por línea, cada uno con su signo.
+    // Información: datos del río en vivo como pie de página. Aparecen al llegar al final,
+    // después de las bios, en la misma línea de base que el menú.
     // La flecha de corriente apunta hacia donde fluye el agua; el viento lleva tres trazos de aire
-    const contactData = contact ? contact.querySelector('.contact-data') : null;
+    const riverData = head.querySelector('.info-datos');
     const val = id => { const el = document.getElementById(id); return el ? el.textContent.trim().toLowerCase() : '—'; };
     const icon = (body, rotate) => `<svg class="data-icon" viewBox="0 0 12 12" aria-hidden="true"${rotate !== undefined ? ` style="transform:rotate(${rotate}deg)"` : ''}>${body}</svg>`;
     const ARROW = '<path d="M6 10.5V1.8M2.8 5 6 1.8 9.2 5"/>';
     const WIND = '<path d="M1 4h6.5a1.6 1.6 0 1 0-1.6-1.6M1 7h9a1.6 1.6 0 1 1-1.6 1.6M1 10h4.5"/>';
-    function renderContactData() {
-        if (!contactData || contact.getAttribute('aria-hidden') === 'true') return;
+    function renderRiverData() {
+        if (!riverData || !document.body.classList.contains('info-open')) return;
         const dirEl = document.getElementById('homeCurrentDir');
         const deg = dirEl && dirEl.dataset.deg !== undefined ? Number(dirEl.dataset.deg) : null;
-        contactData.innerHTML = [
-            `● montevideo ${val('homeClock')} &nbsp;agua ${val('homeWaterTemp')} &nbsp;≈ oleaje ${val('homeWaveHeight')} m &nbsp;${deg === null ? '' : icon(ARROW, deg)}corriente ${val('homeCurrentDir')} ${val('homeCurrentSpeed')} km/h`,
-            `⌇ presión ${val('homePressure')} hpa &nbsp;${icon(WIND)}viento ${val('homeWindSpeed')} km/h &nbsp;○ humedad ${val('homeHumidity')}%`
-        ].map(t => `<p>${t}</p>`).join('');
+        const line = t => `<p><span>${t}</span></p>`;
+        // dos columnas de dos líneas: el lugar y el agua | el aire
+        riverData.innerHTML = `<div class="rd-col">${line(`● montevideo ${val('homeClock')} &nbsp;agua ${val('homeWaterTemp')}`)}${line(`≈ oleaje ${val('homeWaveHeight')} m &nbsp;${deg === null ? '' : icon(ARROW, deg)}corriente ${val('homeCurrentDir')} ${val('homeCurrentSpeed')} km/h`)}</div>`
+            + `<div class="rd-col">${line(`⌇ presión ${val('homePressure')} hpa &nbsp;${icon(WIND)}viento ${val('homeWindSpeed')} km/h`)}${line(`○ humedad ${val('homeHumidity')}%`)}</div>`;
     }
-    setInterval(renderContactData, 1000);
-    head.addEventListener('click', () => setTimeout(renderContactData, 0));
+    // al final del scroll de información (o si todo entra en pantalla)
+    function checkInfoEnd() {
+        const end = document.body.classList.contains('info-open') &&
+            info.scrollTop + info.clientHeight >= info.scrollHeight - 24;
+        document.body.classList.toggle('info-end', end);
+        if (end) renderRiverData();
+    }
+    info.addEventListener('scroll', checkInfoEnd, { passive: true });
+    window.addEventListener('resize', checkInfoEnd);
+    head.addEventListener('click', () => setTimeout(checkInfoEnd, 0));
+    setInterval(renderRiverData, 1000);
 
     show(randomRiver());
 })();

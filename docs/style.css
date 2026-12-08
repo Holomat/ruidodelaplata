@@ -2749,23 +2749,49 @@ body {
     margin-top: var(--clean-line);
 }
 
-/* cifras de ancho fijo: "montevideo" no se mueve con el segundero */
-.clean-contact .contact-data {
-    margin-top: var(--clean-line);
+/* Datos del río: pie de información, en la barra del menú. Dos columnas de 25% de pantalla
+   (de la mitad hacia la derecha), con la letra chica de los créditos de foto.
+   Cada renglón mide como el texto normal: la última línea comparte la línea de base del menú.
+   Cifras de ancho fijo para que "montevideo" no se mueva con el segundero */
+.info-datos {
+    display: none;
+    position: absolute;
+    left: 50%;
+    right: var(--clean-pad);
+    bottom: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--info-gap);
+    align-items: end;
     font-variant-numeric: tabular-nums;
 }
 
-.clean-contact .contact-data p {
-    white-space: nowrap;
+.info-datos p {
+    margin: 0;
 }
 
-@media (max-width: 640px) {
-    .clean-contact .contact-data p {
-        white-space: normal;
+.info-datos p span {
+    font-size: var(--clean-small);
+}
+
+body.info-open.info-end .info-datos {
+    display: grid;
+}
+
+/* En celular, las dos columnas van a media pantalla cada una, arriba del menú */
+@media (max-width: 767px) {
+    body.is-home header.clean-head {
+        flex-wrap: wrap;
+        row-gap: var(--clean-half);
+    }
+
+    .info-datos {
+        position: static;
+        order: -1;
+        flex-basis: 100%;
     }
 }
 
-.contact-data .data-icon {
+.info-datos .data-icon {
     display: inline-block;
     margin-right: 0.3em;
     width: 0.85em;
