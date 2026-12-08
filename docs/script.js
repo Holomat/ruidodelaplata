@@ -688,7 +688,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 audio: el.dataset.audio || '',
                 images: photos.length ? photos : all,
                 // cada <p> es un párrafo con sangría; los saltos de línea internos se vuelven texto corrido
-                text: [...copy.querySelectorAll('p')].map(p => p.innerHTML.replace(/\s*<br\s*\/?>\s*/g, ' ')),
+                text: [...copy.querySelectorAll('p:not([hidden])')].map(p => p.innerHTML.replace(/\s*<br\s*\/?>\s*/g, ' ')),
                 side: [title.textContent.trim(), ...(meta ? meta.innerHTML.split('<br>') : [])]
             });
             imgs = [];
