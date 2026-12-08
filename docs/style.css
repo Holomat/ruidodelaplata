@@ -2348,12 +2348,38 @@ body {
         }
     }
 
-    /* Información (río + bios): tres columnas iguales, gap fino,
-       río | práctica | bios apiladas. Sans medium compacto, tracking negativo */
+    /* Información: 1) río de la plata + nuestra práctica como un solo texto corrido
+       en 3 columnas de igual densidad; 2) los dos retratos a 50%; 3) debajo de cada
+       retrato, su bio */
     .clean-info.has-bios {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        column-gap: var(--info-gap);
+        grid-template-columns: minmax(0, 1fr);
         scrollbar-width: none;
+    }
+
+    /* el texto arranca una línea por debajo de (cerrar), así la tercera columna no lo pisa */
+    @media (min-width: 768px) {
+        .clean-info.has-bios {
+            padding-top: calc(10px + 2 * var(--clean-line));
+        }
+    }
+
+    .clean-info .info-flow {
+        columns: 3;
+        column-gap: var(--info-gap);
+    }
+
+    .clean-info .info-flow .info-heading {
+        break-after: avoid;
+    }
+
+    .clean-info .info-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        grid-auto-flow: column;
+        column-gap: var(--info-gap);
+        row-gap: var(--clean-line);
+        margin: calc(3 * var(--clean-line)) 0;
     }
 
     /* Sin huérfanas ni viudas: pretty evita palabras solas en la última línea,
@@ -2400,15 +2426,6 @@ body {
         margin-top: 0;
     }
 
-    /* Retratos: después de los párrafos, uno al lado del otro a todo el ancho */
-    .clean-info .info-portraits {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: var(--info-gap);
-        margin: calc(3 * var(--clean-line)) 0;
-    }
-
     .clean-info .info-portrait {
         display: block;
         width: 100%;
@@ -2417,9 +2434,8 @@ body {
     }
 
     @media (max-width: 1199px) {
-        .clean-info.has-bios {
-            grid-template-columns: minmax(0, 1fr);
-            row-gap: calc(2 * var(--clean-line));
+        .clean-info .info-flow {
+            columns: 2;
         }
     }
 
@@ -2878,10 +2894,19 @@ body.is-home {
         padding-right: var(--clean-pad);
     }
 
-    /* Retratos apilados, cada uno a todo el ancho */
-    .clean-info .info-portraits {
+    /* Una columna: texto, y cada retrato seguido de su bio */
+    .clean-info .info-flow {
+        columns: 1;
+    }
+
+    .clean-info .info-pair {
         grid-template-columns: minmax(0, 1fr);
-        row-gap: var(--info-gap);
+        grid-template-rows: none;
+        grid-auto-flow: row;
+        margin-top: calc(2 * var(--clean-line));
+    }
+
+    .clean-info .info-pair .info-text + .info-portrait {
         margin-top: var(--clean-line);
     }
 

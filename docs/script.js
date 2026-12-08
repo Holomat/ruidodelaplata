@@ -1023,23 +1023,22 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             return column;
         });
-        // Dos partes en la misma grilla de 3 columnas:
-        // río de la plata | nuestra práctica, luego los retratos a todo el ancho,
-        // luego las dos bios (vicky | federico)
-        const bios = sections.splice(2);
-        info.replaceChildren(...sections);
-        // Retratos después de los párrafos, uno al lado del otro a todo el ancho
-        const row = document.createElement('div');
-        row.className = 'info-portraits';
-        current.portraits.forEach(portrait => {
+        // 1. río de la plata + nuestra práctica: un solo texto corrido en 3 columnas parejas
+        const flow = document.createElement('div');
+        flow.className = 'info-text info-flow';
+        sections.slice(0, 2).forEach(sec => flow.append(...sec.childNodes));
+        // 2 y 3. retratos y, debajo de cada uno, su bio: dos columnas de 50%
+        const pair = document.createElement('div');
+        pair.className = 'info-pair';
+        current.portraits.forEach((portrait, i) => {
             const image = portrait.cloneNode(false);
             image.className = 'info-portrait';
             image.sizes = '(max-width: 767px) 100vw, 50vw';
             image.loading = 'eager';
-            row.append(image);
+            pair.append(image);
+            if (sections[2 + i]) pair.append(sections[2 + i]);
         });
-        if (row.children.length) info.append(row);
-        info.append(...bios);
+        info.replaceChildren(flow, pair);
         typesetInfo();
         if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
