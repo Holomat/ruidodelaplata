@@ -1023,8 +1023,10 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             return column;
         });
-        // Tres columnas: río de la plata | nuestra práctica | las dos bios apiladas
-        if (sections.length === 4) sections[2].append(...sections.pop().childNodes);
+        // Dos partes en la misma grilla de 3 columnas:
+        // río de la plata | nuestra práctica, luego los retratos a todo el ancho,
+        // luego las dos bios (vicky | federico)
+        const bios = sections.splice(2);
         info.replaceChildren(...sections);
         // Retratos después de los párrafos, uno al lado del otro a todo el ancho
         const row = document.createElement('div');
@@ -1037,6 +1039,7 @@ document.addEventListener('DOMContentLoaded', function() {
             row.append(image);
         });
         if (row.children.length) info.append(row);
+        info.append(...bios);
         typesetInfo();
         if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
