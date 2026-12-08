@@ -2119,6 +2119,8 @@ body {
    La jerarquía la dan el gris y la posición, nunca el tamaño ni el peso */
 :root {
     --clean-size: clamp(14px, 1.05vw, 22px);
+    /* Segunda jerarquía: rótulo chico, como un pie de figura. Solo para rotular, nunca para leer */
+    --clean-small: clamp(10px, 0.75vw, 15px);
     /* Un solo estilo de letra para todo el sitio, sin jerarquías:
        la estructura la da el espacio (una línea entre bloques, media entre párrafos) */
     --clean-weight: 500;
@@ -2498,6 +2500,16 @@ body {
 
     /* Entrada de archivo: mismo texto que el resto del sitio, en la línea de (cerrar),
        ocupando 2 de las 3 columnas de la grilla */
+    /* Rótulo: el renglón tiene la medida del texto normal (misma línea de base que (cerrar))
+       y la letra chica se apoya sobre esa línea */
+    .clean-index .index-label {
+        margin: 0 0 var(--clean-line);
+    }
+
+    .clean-index .index-label span {
+        font-size: var(--clean-small);
+    }
+
     .clean-index .index-intro {
         margin: 0;
         max-width: calc((100% - 2 * var(--info-gap)) * 2 / 3 + var(--info-gap));
@@ -2931,9 +2943,10 @@ body.is-home {
         margin-top: var(--clean-line);
     }
 
-    /* Archivo: párrafo de entrada y debajo afiches en dos columnas */
+    /* Archivo: rótulo en la línea de (cerrar), párrafo de entrada y debajo afiches en dos columnas */
     .clean-index {
         display: block;
+        padding-top: 10px;
     }
 
     .clean-index .index-intro {
