@@ -2318,15 +2318,58 @@ body {
         align-content: start;
     }
 
+    /* Información (río + bios): tres columnas iguales, gap fino,
+       río | práctica | bios apiladas. Sans medium compacto, tracking negativo */
     .clean-info.has-bios {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        --info-gap: 0.45vw;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--info-gap);
+        padding-left: var(--info-gap);
+        padding-right: var(--info-gap);
+        font-weight: 500;
+        line-height: 1.05;
+        letter-spacing: -0.01em;
         scrollbar-width: none;
+    }
+
+    /* Sin huérfanas ni viudas: pretty evita palabras solas en la última línea,
+       orphans/widows cubren cortes de columna o impresión */
+    .clean-info.has-bios p {
+        letter-spacing: inherit;
+        text-wrap: pretty;
+        orphans: 2;
+        widows: 2;
+        /* Silueta: bandera derecha pareja. Divide solo palabras de 8+ letras,
+           dejando al menos 4 antes y 3 después del guion */
+        hyphens: auto;
+        -webkit-hyphens: auto;
+        hyphenate-limit-chars: 8 4 3;
+    }
+
+    /* Bloques apilados en una columna: dos líneas de aire */
+    .clean-info.has-bios .info-heading:not(:first-child) {
+        margin-top: 2.1em;
+    }
+
+    /* Párrafos sin sangría, separados por media línea */
+    .clean-info.has-bios .info-text p + p {
+        text-indent: 0;
+        margin-top: 0.525em;
     }
 
     .clean-info .info-heading {
         margin: 1.5em 0 .5em;
         font: inherit;
         color: #696969;
+    }
+
+    /* Título igual al texto: sin jerarquía, solo una línea entera de aire debajo
+       (los párrafos se separan por media línea) */
+    .clean-info.has-bios .info-heading {
+        margin: 0 0 1.05em;
+        font: inherit;
+        letter-spacing: inherit;
+        color: var(--color-black);
     }
 
     .clean-info .info-heading:first-child {
@@ -2352,16 +2395,19 @@ body {
             padding-bottom: var(--clean-pad);
         }
 
+        /* Retratos como par, debajo de las bios en la tercera columna */
         .clean-info .info-portrait {
             position: static;
             grid-area: 2 / 3;
-            place-self: end;
+            align-self: end;
+            justify-self: start;
+            width: calc(50% - var(--info-gap) / 2);
             height: auto;
             max-width: 100%;
         }
 
         .clean-info .info-portrait + .info-portrait {
-            grid-column: 4;
+            justify-self: end;
         }
     }
 

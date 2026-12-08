@@ -844,6 +844,173 @@ document.addEventListener('DOMContentLoaded', function() {
         return [col(set.text, 'info-text', 'info-break'), col(set.side, 'info-side', 'info-gap')];
     }
 
+    // Silueta del párrafo:
+    // 1. palabras de una letra (y, a, o, e, u) nunca cierran línea: van pegadas a la siguiente
+    //    (con 2 letras se arman cadenas irrompibles que abren huecos en la bandera)
+    // 2. sin huérfanas: las dos últimas palabras van juntas (respaldo de text-wrap: pretty)
+    function bindLastWords(el) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let last = null;
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            node.nodeValue = node.nodeValue.replace(/(?<=^|\s)([yaoeuYAOEU])\s+(?=\S)/gu, '$1 ');
+            if (node.nodeValue.trim()) last = node;
+        }
+        if (last) last.nodeValue = last.nodeValue.replace(/\s+(\S+\s*)$/, ' $1');
+    }
+
+    // ---------- Composición de párrafos: bandera derecha pareja ----------
+    // El navegador corta línea por línea; acá se elige el corte de todo el párrafo
+    // a la vez (como un programa de maquetación): se minimiza la variación del largo
+    // de las líneas, con división silábica en español como último recurso.
+
+    // Silabeo español por reglas: devuelve índices donde se puede cortar
+    const VOWEL = /[aeiouáéíóúü]/;
+    const STRONG = /[aeoáéóíú]/; // í y ú acentuadas forman hiato
+    const CLUSTER = /^(pr|br|tr|dr|cr|kr|gr|fr|pl|bl|cl|kl|gl|fl|ch|ll|rr)$/;
+    function syllableBreaks(word) {
+        const w = word.toLowerCase();
+        const breaks = [];
+        let i = 0;
+        const n = w.length;
+        while (i < n && !VOWEL.test(w[i])) i++;
+        while (i < n) {
+            // núcleo vocálico (con hiatos)
+            let j = i + 1;
+            while (j < n && VOWEL.test(w[j]) && !(STRONG.test(w[j - 1]) && STRONG.test(w[j]))) j++;
+            if (j < n && VOWEL.test(w[j])) { breaks.push(j); i = j; continue; }
+            // consonantes hasta la próxima vocal
+            let k = j;
+            while (k < n && !VOWEL.test(w[k])) k++;
+            if (k >= n) break;
+            const cons = w.slice(j, k);
+            const c = cons.length;
+            let cut;
+            if (c === 1) cut = j;
+            else if (c === 2) cut = CLUSTER.test(cons) ? j : j + 1;
+            else if (c === 3) cut = CLUSTER.test(cons.slice(1)) ? j + 1 : j + 2;
+            else cut = j + 2;
+            breaks.push(cut);
+            i = k;
+        }
+        return breaks;
+    }
+
+    // Puntos de corte aceptables: palabras de 7+ letras, mínimo 3 letras a cada lado,
+    // nunca en nombres propios
+    function hyphenPoints(token) {
+        const m = token.match(/^([a-záéíóúüñ]+)([^a-záéíóúüñ]*)$/i);
+        if (!m || m[1].length < 7 || /^[A-ZÁÉÍÓÚÑ]/.test(m[1])) return [];
+        const len = m[1].length;
+        return syllableBreaks(m[1]).filter(b => b >= 3 && len - b >= 3);
+    }
+
+    const measureCtx = document.createElement('canvas').getContext('2d');
+
+    function typeset(p) {
+        if (!p.dataset.src) p.dataset.src = p.textContent;
+        const src = p.dataset.src;
+        const cs = getComputedStyle(p);
+        const W = p.clientWidth - 1;
+        if (W <= 0) return;
+        measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const ls = parseFloat(cs.letterSpacing) || 0;
+        const hasLs = 'letterSpacing' in measureCtx;
+        if (hasLs) measureCtx.letterSpacing = ls + 'px';
+        const width = s => measureCtx.measureText(s).width + (hasLs ? 0 : ls * s.length);
+
+        // Tokens: palabras separadas por espacio; las de una letra se pegan a la siguiente
+        const raw = src.trim().split(/\s+/);
+        const words = [];
+        for (let t = 0; t < raw.length; t++) {
+            const prev = words[words.length - 1];
+            if (prev && /^[yaoeu]$/i.test(prev.text)) prev.text += ' ' + raw[t];
+            else words.push({ text: raw[t] });
+        }
+        // Sin huérfana: las dos últimas palabras van juntas
+        if (words.length > 2) words.splice(-2, 2, { text: words[words.length - 2].text + ' ' + words[words.length - 1].text });
+
+        // Fragmentos: cada palabra puede partirse en sus puntos de silabeo
+        const frags = []; // {text, w, joinNext: 'space'|'hyphen'|'none'}
+        words.forEach(wd => {
+            const pts = wd.text.includes(' ') ? [] : hyphenPoints(wd.text);
+            let prev = 0;
+            pts.forEach(b => { frags.push({ text: wd.text.slice(prev, b), next: 'hyphen' }); prev = b; });
+            // Monosílaba sin puntuación (de, la, en, que, con, los, por…): no puede cerrar línea
+            const tail = wd.text.split(' ').pop();
+            const mono = /^[a-záéíóúüñ]+$/i.test(tail) && VOWEL.test(tail.toLowerCase()) && syllableBreaks(tail).length === 0;
+            frags.push({ text: wd.text.slice(prev), next: 'space', mono });
+        });
+        frags.forEach(f => { f.w = width(f.text); });
+        const space = width(' ');
+        const hyph = width('-');
+        const n = frags.length;
+
+        // Programación dinámica sobre puntos de corte (después del fragmento i)
+        const HYPHEN_COST = (W * 0.1) ** 2;
+        const MONO_COST = 1e9; // en la práctica, prohibido; queda solo si no hay otra salida
+        const best = new Array(n + 1).fill(null);
+        best[0] = { cost: 0, prev: -1, hy: false };
+        for (let a = 0; a < n; a++) {
+            if (!best[a]) continue;
+            let w = 0;
+            for (let b = a; b < n; b++) {
+                w += frags[b].w + (b > a ? (frags[b - 1].next === 'space' ? space : 0) : 0);
+                const isEnd = b === n - 1;
+                const hy = !isEnd && frags[b].next === 'hyphen';
+                const lineW = w + (hy ? hyph : 0);
+                if (lineW > W && b > a) break;
+                let cost = best[a].cost;
+                if (!isEnd) {
+                    cost += (W - lineW) ** 2;
+                    if (hy) cost += HYPHEN_COST * (best[a].hy ? 4 : 1);
+                    if (frags[b].mono) cost += MONO_COST;
+                }
+                if (!best[b + 1] || cost < best[b + 1].cost) best[b + 1] = { cost, prev: a, hy };
+            }
+        }
+        if (!best[n]) return;
+
+        // Reconstruir líneas
+        const lines = [];
+        for (let e = n; e > 0; e = best[e].prev) {
+            const a = best[e].prev;
+            let s = '';
+            for (let k = a; k < e; k++) s += frags[k].text + (k < e - 1 && frags[k].next === 'space' ? ' ' : '');
+            lines.unshift({ text: s, hy: best[e].hy });
+        }
+        p.replaceChildren();
+        lines.forEach((ln, idx) => {
+            p.append(ln.text);
+            if (ln.hy) {
+                const h = document.createElement('span');
+                h.setAttribute('aria-hidden', 'true');
+                h.textContent = '-';
+                p.append(h);
+            }
+            if (idx < lines.length - 1) p.append(document.createElement('br'));
+        });
+        p.setAttribute('aria-label', src);
+
+        // Control: si el navegador rearmó alguna línea, volver al texto corrido
+        const lh = parseFloat(cs.lineHeight);
+        if (lh && Math.round(p.getBoundingClientRect().height / lh) !== lines.length) {
+            p.textContent = src;
+            bindLastWords(p);
+        }
+    }
+
+    function typesetInfo() {
+        if (!info.classList.contains('has-bios')) return;
+        info.querySelectorAll('.info-text p').forEach(typeset);
+    }
+
+    let typesetTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(typesetTimer);
+        typesetTimer = setTimeout(typesetInfo, 120);
+    });
+
     function fillInfo() {
         const about = current === riverSet;
         info.classList.toggle('has-bios', about);
@@ -858,10 +1025,13 @@ document.addEventListener('DOMContentLoaded', function() {
             block.querySelectorAll(':scope > h2, :scope > p').forEach(node => {
                 const copy = node.cloneNode(true);
                 if (copy.tagName === 'H2') copy.className = 'info-heading';
+                else bindLastWords(copy);
                 column.append(copy);
             });
             return column;
         });
+        // Tres columnas: río de la plata | nuestra práctica | las dos bios apiladas
+        if (sections.length === 4) sections[2].append(...sections.pop().childNodes);
         info.replaceChildren(...sections);
         current.portraits.forEach(portrait => {
             const image = portrait.cloneNode(false);
@@ -870,6 +1040,8 @@ document.addEventListener('DOMContentLoaded', function() {
             image.loading = 'eager';
             info.append(image);
         });
+        typesetInfo();
+        if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
 
     function fillIndex() {
