@@ -2211,6 +2211,9 @@ body {
         position: fixed;
         top: 10px;
         right: var(--clean-pad);
+        /* fondo blanco: el texto que pasa por debajo al hacer scroll no se mezcla */
+        padding-left: 0.4em;
+        background: var(--clean-bg);
     }
 
     /* Con una capa abierta, lo demás pasa a gris */
@@ -2397,68 +2400,26 @@ body {
         margin-top: 0;
     }
 
-    .clean-info .info-portrait {
-        position: fixed;
-        right: var(--clean-pad);
-        bottom: var(--clean-pad);
-        pointer-events: none;
-        display: block;
-        width: auto;
-        max-width: 26vw;
-        max-height: 32vh;
-        filter: grayscale(1);
+    /* Retratos: después de los párrafos, uno al lado del otro a todo el ancho */
+    .clean-info .info-portraits {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--info-gap);
+        margin-top: calc(3 * var(--clean-line));
     }
 
-    @media (min-width: 1200px) {
-        .clean-info.has-bios {
-            grid-template-rows: auto 1fr;
-            row-gap: var(--clean-pad);
-            padding-bottom: var(--clean-pad);
-        }
-
-        /* Retratos como par, debajo de las bios en la tercera columna */
-        .clean-info .info-portrait {
-            position: static;
-            grid-area: 2 / 3;
-            align-self: end;
-            justify-self: start;
-            width: calc(50% - var(--info-gap) / 2);
-            height: auto;
-            max-width: 100%;
-        }
-
-        .clean-info .info-portrait + .info-portrait {
-            justify-self: end;
-        }
+    .clean-info .info-portrait {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: grayscale(1);
     }
 
     @media (max-width: 1199px) {
         .clean-info.has-bios {
             grid-template-columns: minmax(0, 1fr);
-            row-gap: 1.5em;
-            padding-right: calc(44vw + 3 * var(--clean-pad));
-        }
-
-        .clean-info .info-portrait {
-            width: 44vw;
-            max-width: none;
-            height: auto;
-            max-height: 65vh;
-            object-fit: contain;
-            object-position: bottom right;
-        }
-
-        .clean-info .info-portrait:not(:only-of-type) {
-            animation: alternate-portrait 12s step-end infinite;
-        }
-
-        .clean-info .info-portrait + .info-portrait {
-            animation-delay: -6s;
-        }
-
-        @keyframes alternate-portrait {
-            0%, 100% { visibility: inherit; }
-            50% { visibility: hidden; }
+            row-gap: calc(2 * var(--clean-line));
         }
     }
 
@@ -2561,6 +2522,13 @@ body {
         right: auto;
         justify-content: flex-start;
         gap: 2.2em;
+    }
+
+    /* Con una capa abierta, la navegación va sobre una franja blanca a todo el ancho:
+       el contenido (fotos de información) pasa por debajo sin tapar el texto */
+    body.is-home.layer-open .clean-head {
+        right: 0;
+        background: var(--clean-bg);
     }
 
     body.is-home:not(.piece-view) #home .content-block {
@@ -2678,11 +2646,12 @@ body {
         max-width: 40vw;
     }
 
-    /* Sin pie bajo el afiche: número, nombre y fecha ya están en el texto y en el pie de página */
+    /* Debajo de la foto, solo el crédito, alineado a la derecha (los afiches no llevan) */
     body.piece-view #home .photo-caption {
-        display: none;
-        gap: 1.1em;
-        justify-content: center;
+        display: flex;
+        align-self: stretch;
+        justify-content: flex-end;
+        min-height: var(--clean-line);
         font-family: var(--primary-font);
         font-size: var(--clean-size);
         font-weight: var(--clean-weight);
@@ -2693,9 +2662,13 @@ body {
         color: var(--color-black);
     }
 
-    /* sin jerarquía de color en el contenido: fechas y créditos en negro */
     .clean-muted {
         color: inherit;
+    }
+
+    /* crédito de foto: 20% de negro */
+    #home .photo-caption .clean-muted {
+        color: #cccccc;
     }
 }
 
@@ -2905,23 +2878,11 @@ body.is-home {
         padding-right: var(--clean-pad);
     }
 
-    /* Retratos arriba, alternándose en el mismo lugar */
-    .clean-info .info-portrait {
-        position: static;
-        grid-row: 1;
-        grid-column: 1;
-        width: 100%;
-        max-width: none;
-        max-height: none;
-        height: auto;
-    }
-
-    .clean-info .info-portrait:not(:only-of-type) {
-        animation: alternate-portrait 12s step-end infinite;
-    }
-
-    .clean-info .info-portrait + .info-portrait {
-        animation-delay: -6s;
+    /* Retratos apilados, cada uno a todo el ancho */
+    .clean-info .info-portraits {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--info-gap);
+        margin-top: var(--clean-line);
     }
 
     /* Archivo: afiches en dos columnas */

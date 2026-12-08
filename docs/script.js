@@ -712,7 +712,6 @@ document.addEventListener('DOMContentLoaded', function() {
         lede.replaceChildren(...columns(current));
         // el reproductor va en la columna de la derecha, debajo de la ficha
         if (current.audio) lede.querySelector('.info-side').append(audioPlayer(current.audio));
-        caption.innerHTML = `<span>${pad(n)}</span><span>${current.name}</span><span class="clean-muted">${current.date}</span>`;
         fitLede();
         typesetInfo();
         if (document.fonts) document.fonts.ready.then(typesetInfo);
@@ -814,8 +813,9 @@ document.addEventListener('DOMContentLoaded', function() {
         stage.dataset.started = '1';
         if (current === riverSet) {
             try { localStorage.setItem('rdlp-rio', String(pos)); } catch (e) {}
-            caption.innerHTML = img.credit ? `<span class="clean-muted">foto ${img.credit}</span>` : '';
         }
+        // crédito debajo de cada foto, en la portada y en las obras (los afiches no llevan)
+        caption.innerHTML = img.credit ? `<span class="clean-muted">foto ${img.credit}</span>` : '';
     }
 
     function columns(set) {
@@ -1026,13 +1026,17 @@ document.addEventListener('DOMContentLoaded', function() {
         // Tres columnas: río de la plata | nuestra práctica | las dos bios apiladas
         if (sections.length === 4) sections[2].append(...sections.pop().childNodes);
         info.replaceChildren(...sections);
+        // Retratos después de los párrafos, uno al lado del otro a todo el ancho
+        const row = document.createElement('div');
+        row.className = 'info-portraits';
         current.portraits.forEach(portrait => {
             const image = portrait.cloneNode(false);
             image.className = 'info-portrait';
-            image.sizes = '(max-width: 1199px) 44vw, 25vw';
+            image.sizes = '(max-width: 767px) 100vw, 50vw';
             image.loading = 'eager';
-            info.append(image);
+            row.append(image);
         });
+        if (row.children.length) info.append(row);
         typesetInfo();
         if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
