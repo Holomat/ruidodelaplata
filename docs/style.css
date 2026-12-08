@@ -2361,6 +2361,12 @@ body {
         .clean-info.has-bios {
             padding-top: calc(10px + 2 * var(--clean-line));
         }
+
+        /* "río de la plata" sube al margen superior (a la altura de (cerrar)):
+           el primer párrafo comparte línea de base con el comienzo de las otras columnas */
+        .clean-info .info-flow > .info-heading:first-child {
+            margin-top: calc(-2 * var(--clean-line));
+        }
     }
 
     .clean-info .info-flow {
