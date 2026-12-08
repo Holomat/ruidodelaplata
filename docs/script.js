@@ -1023,6 +1023,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const flow = document.createElement('div');
         flow.className = 'info-text info-flow';
         sections.slice(0, 2).forEach(sec => flow.append(...sec.childNodes));
+        // títulos de sección como rótulo chico: el renglón mide como el texto y la letra chica
+        // se apoya en su línea de base (la misma que (cerrar))
+        flow.querySelectorAll('.info-heading').forEach(h => {
+            h.classList.add('clean-label');
+            h.innerHTML = `<span>${h.innerHTML}</span>`;
+        });
         // el primer título va fuera de las columnas, en su propia línea arriba:
         // así las tres columnas arrancan en la misma línea
         const lead = flow.querySelector('.info-heading');

@@ -2506,7 +2506,10 @@ body {
         margin: 0 0 var(--clean-line);
     }
 
-    .clean-index .index-label span {
+    /* Rótulo chico (--clean-small): rótulo de archivo, títulos de información, créditos de foto */
+    .clean-index .index-label span,
+    .clean-info .clean-label span,
+    #home .photo-caption .clean-muted {
         font-size: var(--clean-small);
     }
 
