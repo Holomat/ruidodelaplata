@@ -2205,8 +2205,10 @@ body {
         display: none;
     }
 
-    /* (cerrar) siempre arriba a la derecha, esté donde esté la navegación */
-    body.layer-open .clean-close {
+    /* (cerrar) siempre arriba a la derecha, esté donde esté la navegación.
+       En una performance también: vuelve a archivo */
+    body.layer-open .clean-close,
+    body.piece-view .clean-close {
         display: inline;
         position: fixed;
         top: 10px;
@@ -2222,6 +2224,13 @@ body {
         color: var(--clean-gray);
     }
 
+    /* En una performance se está dentro de archivo */
+    body.piece-view:not(.layer-open) .clean-title,
+    body.piece-view:not(.layer-open) .clean-nav > :not(.clean-close) {
+        color: var(--clean-gray);
+    }
+
+    body.piece-view:not(.layer-open) .clean-nav [data-action="index"],
     body.info-open .clean-nav [data-action="info"],
     body.contact-open .clean-nav [data-action="contact"],
     body.index-open .clean-nav [data-action="index"] {
@@ -2357,16 +2366,11 @@ body {
     }
 
     /* el texto arranca una línea por debajo de (cerrar), así la tercera columna no lo pisa */
-    @media (min-width: 768px) {
-        .clean-info.has-bios {
-            padding-top: calc(10px + 2 * var(--clean-line));
-        }
-
-        /* "río de la plata" sube al margen superior (a la altura de (cerrar)):
-           el primer párrafo comparte línea de base con el comienzo de las otras columnas */
-        .clean-info .info-flow > .info-heading:first-child {
-            margin-top: calc(-2 * var(--clean-line));
-        }
+    /* Espaciado único: una línea entre título y texto y entre bloques,
+       media línea entre párrafos. "río de la plata" va en su propia línea, arriba
+       de las columnas, a la altura de (cerrar) */
+    .clean-info .info-lead {
+        margin: 0 0 var(--clean-line);
     }
 
     .clean-info .info-flow {
@@ -2403,9 +2407,9 @@ body {
         hyphenate-limit-chars: 8 4 3;
     }
 
-    /* Bloques apilados en una columna: dos líneas de aire */
+    /* Bloques seguidos en una columna: una línea de aire, como bajo cada título */
     .clean-info .info-heading:not(:first-child) {
-        margin-top: calc(2 * var(--clean-line));
+        margin-top: var(--clean-line);
     }
 
     /* Párrafos sin sangría, separados por media línea */

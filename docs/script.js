@@ -705,10 +705,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function setView() {
         const isPiece = current !== riverSet;
         document.body.classList.toggle('piece-view', isPiece);
-        if (!isPiece) { lede.replaceChildren(); return; }
-        const n = pieces.indexOf(current) + 1;
-        // Mismo armado que información: párrafos sin sangría | ficha (nombre, lugar, fecha)
+        // al cambiar de vista el audio de la pieza anterior se detiene
         if (activeAudio) activeAudio.pause();
+        if (!isPiece) { lede.replaceChildren(); return; }
+        // Mismo armado que información: párrafos sin sangría | ficha (nombre, lugar, fecha)
         lede.replaceChildren(...columns(current));
         // el reproductor va en la columna de la derecha, debajo de la ficha
         if (current.audio) lede.querySelector('.info-side').append(audioPlayer(current.audio));
@@ -1004,13 +1004,9 @@ document.addEventListener('DOMContentLoaded', function() {
         typesetTimer = setTimeout(() => { fitLede(); typesetInfo(); }, 120);
     });
 
+    // Información es siempre la misma página, sin importar desde dónde se abra
     function fillInfo() {
-        const about = current === riverSet;
-        info.classList.toggle('has-bios', about);
-        if (!about) {
-            info.replaceChildren(...columns(current));
-            return;
-        }
+        info.classList.add('has-bios');
 
         const sections = Array.from(document.querySelectorAll('#informacion .text-block'), block => {
             const column = document.createElement('div');
@@ -1027,6 +1023,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const flow = document.createElement('div');
         flow.className = 'info-text info-flow';
         sections.slice(0, 2).forEach(sec => flow.append(...sec.childNodes));
+        // el primer título va fuera de las columnas, en su propia línea arriba:
+        // así las tres columnas arrancan en la misma línea
+        const lead = flow.querySelector('.info-heading');
+        if (lead) lead.classList.add('info-lead');
         // 2 y 3. retratos y, debajo de cada uno, su bio: dos columnas de 50%
         const pair = document.createElement('div');
         pair.className = 'info-pair';
@@ -1038,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pair.append(image);
             if (sections[2 + i]) pair.append(sections[2 + i]);
         });
-        info.replaceChildren(flow, pair);
+        info.replaceChildren(...(lead ? [lead] : []), flow, pair);
         typesetInfo();
         if (document.fonts) document.fonts.ready.then(typesetInfo);
     }
@@ -1060,7 +1060,17 @@ document.addEventListener('DOMContentLoaded', function() {
         index.replaceChildren(grid);
     }
 
+    // Flujos: portada → información | archivo | contacto; archivo → performance.
+    // (cerrar) en una capa vuelve a la portada; (cerrar) en una performance vuelve a archivo.
+    // Abrir cualquier capa desde una performance deja la performance: al cerrar no hay a dónde "volver" a medias.
+    function leavePiece() {
+        if (current === riverSet) return;
+        current = riverSet;
+        show(randomRiver());
+    }
+
     function open(layer) {
+        leavePiece();
         document.body.classList.remove('info-open', 'index-open', 'contact-open');
         if (layer === 'info') fillInfo();
         if (layer === 'index') fillIndex();
@@ -1080,12 +1090,18 @@ document.addEventListener('DOMContentLoaded', function() {
         if (wasOpen && !keepPhoto && current === riverSet) show(randomRiver());
     }
 
+    // Un paso atrás: de una capa a la portada, de una performance a archivo
+    function back() {
+        if (document.body.classList.contains('layer-open')) close();
+        else if (current !== riverSet) open('index');
+    }
+
     const onAction = e => {
         const action = e.target.closest('[data-action]');
         if (!action) return;
         const a = action.dataset.action;
         if (a === 'home') { close(true); current = riverSet; show(randomRiver()); }
-        else if (a === 'close') close();
+        else if (a === 'close') back();
         else if (document.body.classList.contains(a + '-open')) close();
         else open(a);
     };
@@ -1094,7 +1110,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('resize', () => { if (current !== riverSet) fitLede(); });
     stage.addEventListener('click', () => show(pos + 1));
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') close();
+        if (e.key === 'Escape') back();
         if (document.body.classList.contains('layer-open')) return;
         if (e.key === 'ArrowRight') show(pos + 1);
         if (e.key === 'ArrowLeft') show(pos - 1);
