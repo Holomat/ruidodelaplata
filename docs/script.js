@@ -664,6 +664,18 @@ document.addEventListener('DOMContentLoaded', function() {
         portraits: [...document.querySelectorAll('#quienes img')]
     };
 
+    // Enlace propio de cada performance: riodelaplata.info/#a-200-km
+    // (las carpetas /a-200-km/, /el-nombre-de-los-rios/… redirigen acá, para compartir)
+    const slugify = t => t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    // nombres de enlace que apuntan a otra pieza
+    const SLUG_ALIAS = { 'antes-del-invierno': 'ciclo-solar' };
+    const findPiece = key => {
+        if (!key) return null;
+        key = slugify(decodeURIComponent(key));
+        key = SLUG_ALIAS[key] || key;
+        return pieces.find(pc => pc.slug === key) || null;
+    };
+
     // Performances: cada bloque de texto con las imágenes que lo preceden
     const pieces = [];
     const perf = document.getElementById('performance');
@@ -684,6 +696,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pieces.push({
                 date,
                 name: title.textContent.trim(),
+                slug: slugify(title.textContent),
                 thumb: all[0],
                 audio: el.dataset.audio || '',
                 images: photos.length ? photos : all,
@@ -705,6 +718,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function setView() {
         const isPiece = current !== riverSet;
         document.body.classList.toggle('piece-view', isPiece);
+        // la dirección refleja la pieza abierta, así se puede copiar y compartir
+        const hash = isPiece ? '#' + current.slug : '';
+        if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
         // en una performance el botón vuelve a archivo: dice (atrás); en las capas, (cerrar)
         const closeBtn = head.querySelector('.clean-close');
         if (closeBtn) closeBtn.textContent = isPiece ? '(atrás)' : '(cerrar)';
@@ -1186,5 +1202,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    show(randomRiver());
+    // Entrada directa a una performance desde un enlace compartido
+    function openFromUrl() {
+        const pc = findPiece(location.hash.slice(1) || new URLSearchParams(location.search).get('obra'));
+        if (!pc) return false;
+        close(true);
+        current = pc;
+        show(0);
+        return true;
+    }
+    window.addEventListener('hashchange', openFromUrl);
+    if (!openFromUrl()) show(randomRiver());
 })();
