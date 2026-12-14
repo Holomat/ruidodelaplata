@@ -687,7 +687,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!title) { imgs = []; return; }
             const meta = el.querySelector('.piece-meta');
             const copy = el.cloneNode(true);
-            copy.querySelectorAll('.piece-title, .piece-meta, summary').forEach(n => n.remove());
+            copy.querySelectorAll('.piece-title, .piece-meta, summary, .piece-sheet').forEach(n => n.remove());
             const metaText = meta ? meta.textContent : '';
             const date = (metaText.match(/\d{1,2} de [a-záéíóú]+ de \d{4}/i) || [''])[0];
             // El afiche va al índice; si la pieza tiene fotos, adentro se muestran solo las fotos
@@ -699,6 +699,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 slug: slugify(title.textContent),
                 thumb: all[0],
                 audio: el.dataset.audio || '',
+                // ficha ampliada (foto, formato, registro, partitura): si está, la pieza se ve como página con scroll
+                sheet: el.querySelector('.piece-sheet'),
                 images: photos.length ? photos : all,
                 // cada <p> es un párrafo con sangría; los saltos de línea internos se vuelven texto corrido
                 text: [...copy.querySelectorAll('p:not([hidden])')].map(p => p.innerHTML.replace(/\s*<br\s*\/?>\s*/g, ' ')),
@@ -726,7 +728,15 @@ document.addEventListener('DOMContentLoaded', function() {
         if (closeBtn) closeBtn.textContent = isPiece ? '(atrás)' : '(cerrar)';
         // al cambiar de vista el audio de la pieza anterior se detiene
         if (activeAudio) activeAudio.pause();
-        if (!isPiece) { lede.replaceChildren(); return; }
+        if (!isPiece) { document.body.classList.remove('piece-sheet'); lede.replaceChildren(); return; }
+        document.body.classList.toggle('piece-sheet', !!current.sheet);
+        if (current.sheet) {
+            lede.replaceChildren(buildSheet(current));
+            lede.scrollTop = 0;
+            typesetInfo();
+            if (document.fonts) document.fonts.ready.then(typesetInfo);
+            return;
+        }
         // Mismo armado que información: párrafos sin sangría | ficha (nombre, lugar, fecha)
         lede.replaceChildren(...columns(current));
         // el reproductor va en la columna de la derecha, debajo de la ficha
@@ -835,6 +845,47 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         // crédito debajo de cada foto, en la portada y en las obras (los afiches no llevan)
         caption.innerHTML = img.credit ? `<span class="clean-muted">foto ${img.credit}</span>` : '';
+    }
+
+    // Ficha ampliada de una performance, en el orden de las diapositivas del portfolio:
+    // 1. ficha (nombre, lugar y fecha, texto, formato y materiales, reproductor) | foto del río
+    // 2. registro de la performance   3. partitura gráfica
+    // Una sola letra; los rótulos y pies van en la letra chica de los créditos
+    function buildSheet(pc) {
+        const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+        const label = t => el('p', 'sheet-label', `<span>${t}</span>`);
+        const src = pc.sheet;
+        const sheet = el('div', 'sheet');
+
+        const intro = el('section', 'sheet-intro');
+        const ficha = el('div', 'sheet-ficha');
+        const side = el('div', 'info-side');
+        pc.side.forEach(t => side.append(el('p', '', t)));
+        const text = el('div', 'info-text');
+        pc.text.forEach(t => text.append(el('p', '', t)));
+        ficha.append(side, text);
+        const format = src.querySelector('.sheet-format');
+        if (format) ficha.append(label('formato y materiales'), el('p', 'sheet-format', format.innerHTML));
+        if (pc.audio) ficha.append(audioPlayer(pc.audio));
+        intro.append(ficha);
+        const hero = src.querySelector('.sheet-hero');
+        if (hero) {
+            const h = hero.cloneNode(true);
+            h.querySelectorAll('img').forEach(im => { im.loading = 'eager'; });
+            intro.append(h);
+        }
+        sheet.append(intro);
+
+        [['.sheet-doc', 'registro'], ['.sheet-score', 'partitura gráfica']].forEach(([sel, name]) => {
+            const f = src.querySelector(sel);
+            if (!f) return;
+            const part = el('section', 'sheet-part ' + sel.slice(1));
+            const fig = f.cloneNode(true);
+            fig.dataset.count = fig.querySelectorAll('img').length;
+            part.append(label(name), fig);
+            sheet.append(part);
+        });
+        return sheet;
     }
 
     function columns(set) {

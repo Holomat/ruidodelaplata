@@ -3043,3 +3043,145 @@ body.is-home {
         columns: auto !important;
     }
 }
+
+/* ---------- Performance como página con scroll ----------
+   Formato de las diapositivas 07–09 del portfolio: 1) ficha | foto del río,
+   2) registro de la performance, 3) partitura gráfica. Se arma solo para las
+   piezas con ficha ampliada (.piece-sheet en el HTML); las demás siguen igual.
+   Grilla de 3 columnas del sitio; una sola letra, rótulos y pies en la letra chica. */
+@media all {
+    body.piece-sheet #home .content-block {
+        display: none !important;
+    }
+
+    body.piece-sheet .clean-lede {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--clean-bg);
+        padding: 10px var(--clean-pad) calc(4 * var(--clean-line) + 40px);
+    }
+
+    /* el menú del pie va sobre una franja blanca: el texto pasa por debajo */
+    body.piece-sheet .clean-head {
+        right: 0;
+        background: var(--clean-bg);
+    }
+
+    .sheet-intro {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--info-gap);
+        align-items: start;
+    }
+
+    body.piece-sheet .clean-lede .info-text {
+        grid-column: auto;
+        columns: auto;
+        margin-top: var(--clean-line);
+    }
+
+    .sheet .sheet-label {
+        margin: var(--clean-line) 0 0;
+    }
+
+    .sheet .sheet-label span,
+    .sheet figcaption {
+        font-size: var(--clean-small);
+    }
+
+    .sheet .sheet-ficha .audio-player {
+        margin-top: var(--clean-line);
+    }
+
+    /* la foto del río acompaña el texto mientras se lee */
+    .sheet .sheet-hero {
+        grid-column: 2 / span 2;
+        position: sticky;
+        top: calc(10px + 2 * var(--clean-line));
+        margin: calc(2 * var(--clean-line)) 0 0;
+    }
+
+    .sheet figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .sheet figcaption {
+        margin-top: var(--clean-half);
+        color: var(--clean-gray);
+    }
+
+    .sheet .sheet-hero figcaption {
+        text-align: right;
+    }
+
+    .sheet .sheet-part {
+        margin-top: calc(4 * var(--clean-line));
+    }
+
+    .sheet .sheet-part > .sheet-label {
+        margin: 0 0 var(--clean-line);
+    }
+
+    /* registro: dos fotos a media pantalla, o una sola centrada */
+    .sheet figure.sheet-doc {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--info-gap);
+        align-items: start;
+        margin: 0;
+    }
+
+    .sheet figure.sheet-doc[data-count="1"] {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+
+    .sheet figure.sheet-doc[data-count="1"] img {
+        width: auto;
+        max-width: 100%;
+        max-height: 80vh;
+    }
+
+    .sheet figure.sheet-doc figcaption {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    .sheet figure.sheet-score {
+        margin: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .sheet-intro {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sheet .sheet-hero {
+        grid-column: auto;
+        position: static;
+        order: -1;
+        margin: calc(2 * var(--clean-line)) 0 var(--clean-line);
+    }
+
+    .sheet figure.sheet-doc {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--clean-half);
+    }
+
+    /* la partitura se recorre de costado: achicada a lo ancho del teléfono no se lee */
+    .sheet figure.sheet-score {
+        overflow-x: auto;
+    }
+
+    .sheet figure.sheet-score img {
+        width: 820px;
+        max-width: none;
+    }
+}
