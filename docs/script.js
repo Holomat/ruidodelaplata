@@ -695,7 +695,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const photos = all.filter(im => !/\/afiche-/.test(im.src));
             // En el índice va una foto nuestra del show (registro o cuadro del video); el afiche solo si no hay
             const sheetEl = el.querySelector('.piece-sheet');
-            const docImg = sheetEl && sheetEl.querySelector('.sheet-doc img');
+            const docImg = sheetEl && sheetEl.querySelector('.sheet-doc:not([data-label]) img');
             const vid = sheetEl && sheetEl.querySelector('.sheet-video[data-poster]');
             // data-thumb en la ficha: recorte elegido a mano para el índice
             const showShot = sheetEl && sheetEl.dataset.thumb ? { src: sheetEl.dataset.thumb, srcset: '', alt: 'Río de la Plata dúo en vivo', credit: '' }
@@ -956,6 +956,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const req = box.requestFullscreen || box.webkitRequestFullscreen;
             if (req) req.call(box); else box.classList.add('is-full');
         });
+        // En pantalla completa la barra no se ve: aparece al mover el mouse o tocar, y se va sola
+        let hideTimer = null;
+        const wake = () => {
+            box.classList.add('show-bar');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => box.classList.remove('show-bar'), 2500);
+        };
+        box.addEventListener('pointermove', wake);
+        box.addEventListener('pointerdown', wake);
         paintVol();
         return box;
     }
@@ -1040,7 +1049,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const fig = f.cloneNode(true);
             fig.dataset.count = fig.querySelectorAll('img').length;
             if (fig.dataset.youtube) fig.prepend(videoPlayer(fig.dataset.youtube, fig.dataset.poster));
-            part.append(label(name), fig);
+            part.append(label(fig.dataset.label || name), fig);
             sheet.append(part);
         });
         return sheet;

@@ -2965,10 +2965,51 @@ body.info-open.info-end .info-datos {
     background: #000;
 }
 
+/* pantalla completa: solo el video; la barra flota encima al mover el mouse */
 .video-player:fullscreen .vp-frame,
 .video-player.is-full .vp-frame {
-    flex: 1;
+    position: absolute;
+    inset: 0;
     aspect-ratio: auto;
+}
+
+.video-player:fullscreen .vp-bar,
+.video-player.is-full .vp-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.video-player:fullscreen .vp-bar .ap-time,
+.video-player:fullscreen .vp-bar .ap-toggle,
+.video-player.is-full .vp-bar .ap-time,
+.video-player.is-full .vp-bar .ap-toggle {
+    color: #fff;
+}
+
+.video-player:fullscreen .vp-level,
+.video-player.is-full .vp-level {
+    background: #fff;
+}
+
+.video-player.show-bar:fullscreen .vp-bar,
+.video-player.show-bar.is-full .vp-bar {
+    opacity: 1;
+}
+
+/* respaldo sin pantalla completa (iPhone): el video tapa también el menú */
+body:has(.video-player.is-full) .clean-lede {
+    z-index: 100;
+}
+
+.video-player:fullscreen:not(.show-bar) .vp-shield {
+    cursor: none;
 }
 
 @media (max-width: 767px) {
