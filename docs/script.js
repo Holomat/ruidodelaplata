@@ -693,11 +693,20 @@ document.addEventListener('DOMContentLoaded', function() {
             // El afiche va al índice; si la pieza tiene fotos, adentro se muestran solo las fotos
             const all = imgs.map(shot);
             const photos = all.filter(im => !/\/afiche-/.test(im.src));
+            // En el índice va una foto nuestra del show (registro o cuadro del video); el afiche solo si no hay
+            const sheetEl = el.querySelector('.piece-sheet');
+            const docImg = sheetEl && sheetEl.querySelector('.sheet-doc img');
+            const vid = sheetEl && sheetEl.querySelector('.sheet-video[data-poster]');
+            // data-thumb en la ficha: recorte elegido a mano para el índice
+            const showShot = sheetEl && sheetEl.dataset.thumb ? { src: sheetEl.dataset.thumb, srcset: '', alt: 'Río de la Plata dúo en vivo', credit: '' }
+                : docImg ? shot(docImg)
+                : vid ? { src: vid.dataset.poster.replace(/-\d+\.webp$/, '-800.webp'), srcset: `${vid.dataset.poster.replace(/-\d+\.webp$/, '-800.webp')} 800w, ${vid.dataset.poster} 1280w`, alt: 'Río de la Plata dúo en vivo', credit: '' }
+                : null;
             pieces.push({
                 date,
                 name: title.textContent.trim(),
                 slug: slugify(title.textContent),
-                thumb: all[0],
+                thumb: showShot || all[0],
                 audio: el.dataset.audio || '',
                 // ficha ampliada (foto, formato, registro, partitura): si está, la pieza se ve como página con scroll
                 sheet: el.querySelector('.piece-sheet'),
@@ -728,6 +737,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (closeBtn) closeBtn.textContent = isPiece ? '(atrás)' : '(cerrar)';
         // al cambiar de vista el audio de la pieza anterior se detiene
         if (activeAudio) activeAudio.pause();
+        if (activeVideo) { activeVideo.destroy(); activeVideo = null; }
         if (!isPiece) { document.body.classList.remove('piece-sheet'); lede.replaceChildren(); return; }
         document.body.classList.toggle('piece-sheet', !!current.sheet);
         if (current.sheet) {
@@ -812,6 +822,144 @@ document.addEventListener('DOMContentLoaded', function() {
         return box;
     }
 
+    // Video de YouTube con controles propios, en el mismo rectángulo que el reproductor de audio:
+    // play/stop · stop al inicio · tiempo · línea · duración · volumen · pantalla completa.
+    // El iframe va sin controles de YouTube, recortado arriba y abajo (ahí YouTube pone título
+    // y canal) y tapado por una capa que recibe los clics: solo se ve la imagen del video.
+    let activeVideo = null;
+    let ytReady = null;
+    const loadYT = () => ytReady || (ytReady = new Promise(resolve => {
+        if (window.YT && window.YT.Player) return resolve(window.YT);
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        document.head.append(s);
+    }));
+    const VOL = '<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 4h3l5-4v14l-5-4H0z"/><path d="M10.5 3.5a5 5 0 0 1 0 7M12.5 1.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+    const MUTE = '<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 4h3l5-4v14l-5-4H0z"/><path d="M10.5 4.5l5 5M15.5 4.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+    const FULL = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M0 5V0h5M9 0h5v5M14 9v5H9M5 14H0V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const PAUSE = '<svg viewBox="0 0 12 14" aria-hidden="true"><rect width="4" height="14"/><rect x="8" width="4" height="14"/></svg>';
+
+    function videoPlayer(id, poster) {
+        const box = document.createElement('div');
+        box.className = 'video-player';
+        box.innerHTML = `<div class="vp-frame"><div class="vp-embed"></div>`
+            + (poster ? `<img class="vp-poster" src="${poster}" alt="" decoding="async">` : '')
+            + `<div class="vp-shield"></div></div>`
+            + `<div class="audio-player vp-bar"><button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button>`
+            + `<button type="button" class="ap-toggle vp-stop" aria-label="Detener">${STOP}</button>`
+            + `<span class="ap-time">00:00</span>`
+            + `<div class="ap-line" role="slider" tabindex="0" aria-label="Posición del video" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>`
+            + `<span class="ap-total">--:--</span>`
+            + `<button type="button" class="ap-toggle vp-mute" aria-label="Silenciar">${VOL}</button>`
+            + `<div class="ap-line vp-vol" role="slider" tabindex="0" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="vp-level"></span></div>`
+            + `<button type="button" class="ap-toggle vp-full" aria-label="Pantalla completa">${FULL}</button></div>`;
+        const $ = s => box.querySelector(s);
+        const [toggle, stop, time, line, head, total, mute, vol, level, full, shield] =
+            ['.ap-toggle', '.vp-stop', '.ap-time', '.ap-line', '.ap-head', '.ap-total', '.vp-mute', '.vp-vol', '.vp-level', '.vp-full', '.vp-shield'].map($);
+        let player = null, timer = null, playing = false, volume = 100, muted = false;
+        const dur = () => (player && player.getDuration ? player.getDuration() : 0) || 0;
+        const now = () => (player && player.getCurrentTime ? player.getCurrentTime() : 0) || 0;
+        const clock = t => { const v = hms(t || 0); return dur() >= 3600 ? v : v.slice(3); };
+        const paint = () => {
+            const d = dur(), t = now();
+            head.style.left = (d ? t / d * 100 : 0) + '%';
+            time.textContent = clock(t);
+            if (d) total.textContent = clock(d);
+            line.setAttribute('aria-valuemax', Math.floor(d));
+            line.setAttribute('aria-valuenow', Math.floor(t));
+            line.setAttribute('aria-valuetext', hms(t) + ' de ' + hms(d));
+        };
+        const paintVol = () => {
+            const v = muted ? 0 : volume;
+            level.style.width = v + '%';
+            vol.setAttribute('aria-valuenow', v);
+            mute.innerHTML = v ? VOL : MUTE;
+            mute.setAttribute('aria-label', v ? 'Silenciar' : 'Activar sonido');
+        };
+        const state = on => {
+            playing = on;
+            toggle.innerHTML = on ? PAUSE : PLAY;
+            toggle.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+            clearInterval(timer);
+            if (on) { box.classList.add('is-started'); timer = setInterval(paint, 250); }
+            paint();
+        };
+        loadYT().then(YT => {
+            if (!box.isConnected) return; // se salió de la pieza antes de que cargara YouTube
+            player = new YT.Player($('.vp-embed'), {
+                videoId: id,
+                host: 'https://www.youtube-nocookie.com',
+                playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, modestbranding: 1, cc_load_policy: 0, origin: location.origin },
+                events: {
+                    onReady: () => { player.setVolume(volume); paint(); },
+                    onStateChange: e => {
+                        if (e.data === YT.PlayerState.PLAYING) state(true);
+                        else if (e.data === YT.PlayerState.PAUSED) state(false);
+                        // al terminar vuelve al cuadro de portada (YouTube mostraría otros videos)
+                        else if (e.data === YT.PlayerState.ENDED) { state(false); player.seekTo(0, true); player.pauseVideo(); box.classList.remove('is-started'); paint(); }
+                    }
+                }
+            });
+            activeVideo = { destroy: () => { clearInterval(timer); try { player.destroy(); } catch (err) {} } };
+        });
+        const play = () => { if (!player || !player.playVideo) return; if (playing) player.pauseVideo(); else player.playVideo(); };
+        toggle.addEventListener('click', play);
+        shield.addEventListener('click', play);
+        stop.addEventListener('click', () => {
+            if (!player || !player.seekTo) return;
+            player.pauseVideo(); player.seekTo(0, true); state(false);
+            box.classList.remove('is-started');
+            setTimeout(paint, 300);
+        });
+        const seek = e => {
+            const r = line.getBoundingClientRect(), d = dur();
+            if (d && player) player.seekTo(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * d, true);
+            setTimeout(paint, 100);
+        };
+        line.addEventListener('pointerdown', e => { line.setPointerCapture(e.pointerId); seek(e); });
+        line.addEventListener('pointermove', e => { if (line.hasPointerCapture(e.pointerId)) seek(e); });
+        line.addEventListener('keydown', e => {
+            if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && player) {
+                e.preventDefault(); e.stopPropagation();
+                player.seekTo(Math.max(0, now() + (e.key === 'ArrowRight' ? 10 : -10)), true);
+                setTimeout(paint, 100);
+            }
+        });
+        const setVol = v => {
+            volume = Math.round(Math.min(100, Math.max(0, v)));
+            muted = volume === 0;
+            if (player && player.setVolume) { player.setVolume(volume); if (muted) player.mute(); else player.unMute(); }
+            paintVol();
+        };
+        const volSeek = e => { const r = vol.getBoundingClientRect(); setVol((e.clientX - r.left) / r.width * 100); };
+        vol.addEventListener('pointerdown', e => { vol.setPointerCapture(e.pointerId); volSeek(e); });
+        vol.addEventListener('pointermove', e => { if (vol.hasPointerCapture(e.pointerId)) volSeek(e); });
+        vol.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); setVol(volume + (e.key === 'ArrowRight' ? 10 : -10)); }
+        });
+        mute.addEventListener('click', () => {
+            if (!player || !player.mute) return;
+            if (muted || volume === 0) { muted = false; if (!volume) volume = 60; player.setVolume(volume); player.unMute(); }
+            else { muted = true; player.mute(); }
+            paintVol();
+        });
+        // Pantalla completa del cuadro con su barra; en iPhone (sin esa función) ocupa toda la ventana
+        const isFull = () => (document.fullscreenElement || document.webkitFullscreenElement) === box || box.classList.contains('is-full');
+        full.addEventListener('click', () => {
+            if (isFull()) {
+                if (box.classList.contains('is-full')) box.classList.remove('is-full');
+                else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+                return;
+            }
+            const req = box.requestFullscreen || box.webkitRequestFullscreen;
+            if (req) req.call(box); else box.classList.add('is-full');
+        });
+        paintVol();
+        return box;
+    }
+
     // La grilla de tres columnas la da el CSS; acá solo se mide la altura del texto
     // para dejar el afiche centrado debajo
     function fitLede() {
@@ -885,12 +1033,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         sheet.append(intro);
 
-        [['.sheet-doc', 'registro'], ['.sheet-score', 'partitura gráfica']].forEach(([sel, name]) => {
+        [['.sheet-doc', 'registro'], ['.sheet-video', 'registro'], ['.sheet-score', 'partitura gráfica']].forEach(([sel, name]) => {
             const f = src.querySelector(sel);
             if (!f) return;
             const part = el('section', 'sheet-part ' + sel.slice(1));
             const fig = f.cloneNode(true);
             fig.dataset.count = fig.querySelectorAll('img').length;
+            if (fig.dataset.youtube) fig.prepend(videoPlayer(fig.dataset.youtube, fig.dataset.poster));
             part.append(label(name), fig);
             sheet.append(part);
         });
