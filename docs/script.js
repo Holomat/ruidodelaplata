@@ -756,14 +756,22 @@ document.addEventListener('DOMContentLoaded', function() {
     function audioPlayer(src) {
         const box = document.createElement('div');
         box.className = 'audio-player';
-        // play/stop y tiempo en la misma línea de base; debajo, la línea de tiempo
-        box.innerHTML = `<div class="ap-row"><button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button><p class="ap-time">00:00:00</p></div>
-            <div class="ap-line" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>`;
+        // una sola fila dentro de un rectángulo: play/stop · tiempo actual · línea de tiempo · duración
+        box.innerHTML = `<button type="button" class="ap-toggle" aria-label="Reproducir">${PLAY}</button><span class="ap-time">00:00</span>`
+            + `<div class="ap-line" role="slider" tabindex="0" aria-label="Posición del audio" aria-valuemin="0" aria-valuenow="0"><span class="ap-head"></span></div>`
+            + `<span class="ap-total">--:--</span>`;
         const audio = new Audio();
         audio.preload = 'metadata';
         audio.src = src;
         activeAudio = audio;
         const time = box.querySelector('.ap-time');
+        const total = box.querySelector('.ap-total');
+        // minutos:segundos; con horas solo si el audio pasa la hora
+        const clock = t => {
+            const d = audio.duration || 0;
+            const v = hms(t || 0);
+            return d >= 3600 ? v : v.slice(3);
+        };
         const line = box.querySelector('.ap-line');
         const head = box.querySelector('.ap-head');
         const toggle = box.querySelector('.ap-toggle');
@@ -771,7 +779,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const d = audio.duration || 0;
             const p = d ? audio.currentTime / d : 0;
             head.style.left = (p * 100) + '%';
-            time.textContent = hms(audio.currentTime || 0);
+            time.textContent = clock(audio.currentTime);
+            if (d) total.textContent = clock(d);
             line.setAttribute('aria-valuemax', Math.floor(d));
             line.setAttribute('aria-valuenow', Math.floor(audio.currentTime || 0));
             line.setAttribute('aria-valuetext', hms(audio.currentTime || 0) + ' de ' + hms(d));

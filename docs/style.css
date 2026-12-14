@@ -2810,30 +2810,35 @@ body.info-open.info-end .info-datos {
     stroke-linejoin: round;
 }
 
-/* Reproductor de audio: del ancho de la columna, a continuación del último párrafo */
+/* Reproductor de audio: una fila dentro de un rectángulo de línea fina, del ancho de la columna:
+   play/stop · tiempo actual · línea de tiempo con el cabezal rojo · duración del track.
+   Dos líneas de aire arriba, para separarlo del último párrafo */
 .audio-player {
-    margin-top: var(--clean-line);
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    margin-top: calc(2 * var(--clean-line));
+    padding: 0.7em 0.9em;
+    border: 1px solid #c8c8c8;
     break-inside: avoid;
     text-indent: 0;
-}
-
-.audio-player .ap-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 0.35em;
-}
-
-.audio-player .ap-time {
-    margin: 0;
-    text-align: right;
-    text-indent: 0 !important;
-    color: var(--color-black);
     font-variant-numeric: tabular-nums;
+}
+
+.audio-player .ap-time,
+.audio-player .ap-total {
+    flex: none;
+    margin: 0;
+    color: var(--color-black);
+}
+
+.audio-player .ap-total {
+    color: var(--clean-gray);
 }
 
 .audio-player .ap-line {
     position: relative;
+    flex: 1;
     height: 14px;
     cursor: pointer;
     touch-action: none;
@@ -2864,6 +2869,8 @@ body.info-open.info-end .info-datos {
 }
 
 .audio-player .ap-toggle {
+    flex: none;
+    display: flex;
     margin: 0;
     padding: 0;
     background: none;
@@ -2873,13 +2880,10 @@ body.info-open.info-end .info-datos {
     font: inherit;
 }
 
-/* el signo apoya en la línea de base del tiempo; mide el doble que sus cifras
-   para que se lea como botón */
 .audio-player .ap-toggle svg {
-    display: inline-block;
-    height: 1.46em;
+    display: block;
+    height: 0.9em;
     width: auto;
-    vertical-align: baseline;
     fill: currentColor;
 }
 
@@ -3094,7 +3098,7 @@ body.is-home {
     }
 
     .sheet .sheet-ficha .audio-player {
-        margin-top: var(--clean-line);
+        margin-top: calc(2 * var(--clean-line));
     }
 
     /* la foto del río acompaña el texto mientras se lee */
