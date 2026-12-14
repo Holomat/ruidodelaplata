@@ -15,9 +15,11 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://riodelaplata.info/#el-nombre-de-los-rios">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <!-- Lleva a la performance en el sitio, con su reproductor -->
-    <meta http-equiv="refresh" content="0; url=/#el-nombre-de-los-rios">
+    <!-- Lleva a la performance en el sitio, con su reproductor. Una sola redirección:
+         el refresh va solo sin JavaScript (dos redirecciones a la vez cortaban la carga
+         de estilos, script e imágenes en algunos navegadores) -->
     <script>location.replace('/#el-nombre-de-los-rios');</script>
+    <noscript><meta http-equiv="refresh" content="0; url=/#el-nombre-de-los-rios"></noscript>
     <style>body{margin:0;padding:10px 16px;font:500 15px/1.05 Inter,Arial,sans-serif;color:#111;background:#fff}a{color:inherit}</style>
 </head>
 <body>

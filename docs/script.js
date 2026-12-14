@@ -667,8 +667,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Enlace propio de cada performance: riodelaplata.info/#a-200-km
     // (las carpetas /a-200-km/, /el-nombre-de-los-rios/… redirigen acá, para compartir)
     const slugify = t => t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    // nombres de enlace que apuntan a otra pieza
-    const SLUG_ALIAS = { 'antes-del-invierno': 'ciclo-solar' };
+    // nombres viejos de enlace que siguen funcionando
+    const SLUG_ALIAS = { 'ciclo-solar': 'antes-del-invierno' };
     const findPiece = key => {
         if (!key) return null;
         key = slugify(decodeURIComponent(key));
